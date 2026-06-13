@@ -2,27 +2,27 @@
   "schemaVersion": 1,
   "target": "generated Apex stub behavioral contracts",
   "source": {
-    "behaviorEntries": 83537,
+    "behaviorEntries": 83597,
     "systemStubTypes": 7090,
     "sobjectStubTypes": 1373
   },
   "totals": {
-    "entries": 83537,
-    "types": 7510,
-    "members": 76023,
+    "entries": 83597,
+    "types": 7515,
+    "members": 76078,
     "byMode": {
-      "compile-shape": 34038,
-      "local-contract": 928,
-      "org-diff": 1423,
-      "passive-dto": 47148
+      "compile-shape": 34081,
+      "local-contract": 912,
+      "org-diff": 1424,
+      "passive-dto": 47180
     },
     "byStatus": {
-      "implemented": 34463,
-      "passive-default": 47828,
+      "implemented": 34504,
+      "passive-default": 47863,
       "stub-noop": 318,
-      "unsupported": 928
+      "unsupported": 912
     },
-    "withOrgEvidence": 1423
+    "withOrgEvidence": 1424
   },
   "entries": [
     {
@@ -3209,7 +3209,7 @@
       "evidence": [
         "stdlib matrix: ApexPages.Message"
       ],
-      "notes": "Constructor and getters; no Visualforce rendering lifecycle."
+      "notes": "Constructor, getters, add/get/has message state, and Visualforce action reset behavior; no full rendering lifecycle."
     },
     {
       "id": "ApexPages.Message.\u003cinit\u003e(ApexPages.Severity,String)",
@@ -3227,7 +3227,7 @@
       "evidence": [
         "stdlib matrix: ApexPages.Message"
       ],
-      "notes": "Constructor and getters; no Visualforce rendering lifecycle."
+      "notes": "Constructor, getters, add/get/has message state, and Visualforce action reset behavior; no full rendering lifecycle."
     },
     {
       "id": "ApexPages.Message.\u003cinit\u003e(ApexPages.Severity,String)",
@@ -3245,7 +3245,7 @@
       "evidence": [
         "stdlib matrix: ApexPages.Message"
       ],
-      "notes": "Constructor and getters; no Visualforce rendering lifecycle."
+      "notes": "Constructor, getters, add/get/has message state, and Visualforce action reset behavior; no full rendering lifecycle."
     },
     {
       "id": "ApexPages.Message.\u003cinit\u003e(ApexPages.Severity,String,String)",
@@ -3264,7 +3264,7 @@
       "evidence": [
         "stdlib matrix: ApexPages.Message"
       ],
-      "notes": "Constructor and getters; no Visualforce rendering lifecycle."
+      "notes": "Constructor, getters, add/get/has message state, and Visualforce action reset behavior; no full rendering lifecycle."
     },
     {
       "id": "ApexPages.Message.\u003cinit\u003e(ApexPages.Severity,String,String)",
@@ -3283,7 +3283,7 @@
       "evidence": [
         "stdlib matrix: ApexPages.Message"
       ],
-      "notes": "Constructor and getters; no Visualforce rendering lifecycle."
+      "notes": "Constructor, getters, add/get/has message state, and Visualforce action reset behavior; no full rendering lifecycle."
     },
     {
       "id": "ApexPages.Message.\u003cinit\u003e(ApexPages.Severity,String,String,String)",
@@ -3303,7 +3303,7 @@
       "evidence": [
         "stdlib matrix: ApexPages.Message"
       ],
-      "notes": "Constructor and getters; no Visualforce rendering lifecycle."
+      "notes": "Constructor, getters, add/get/has message state, and Visualforce action reset behavior; no full rendering lifecycle."
     },
     {
       "id": "ApexPages.Message.\u003cinit\u003e(ApexPages.Severity,String,String,String)",
@@ -3323,7 +3323,7 @@
       "evidence": [
         "stdlib matrix: ApexPages.Message"
       ],
-      "notes": "Constructor and getters; no Visualforce rendering lifecycle."
+      "notes": "Constructor, getters, add/get/has message state, and Visualforce action reset behavior; no full rendering lifecycle."
     },
     {
       "id": "ApexPages.Message.equals(Object)",
@@ -434306,6 +434306,17 @@
       "notes": "shape is available; behavior is passive/default unless runtime code special-cases it"
     },
     {
+      "id": "ConnectApi.NBAFlowAction.parameters()",
+      "type": "ConnectApi.NBAFlowAction",
+      "member": "parameters",
+      "kind": "property",
+      "returnType": "List\u003cConnectApi.NBAActionParameter\u003e",
+      "status": "passive-default",
+      "mode": "passive-dto",
+      "owner": "vm-stdlib",
+      "notes": "shape is available; behavior is passive/default unless runtime code special-cases it"
+    },
+    {
       "id": "ConnectApi.NBAFlowAction.toString()",
       "type": "ConnectApi.NBAFlowAction",
       "member": "toString",
@@ -439556,12 +439567,11 @@
         "String",
         "ConnectApi.NBAStrategyInput"
       ],
-      "status": "unsupported",
-      "mode": "local-contract",
+      "status": "implemented",
+      "mode": "compile-shape",
       "owner": "vm-stdlib",
-      "unsupportedReason": "local runtime returns an explicit unsupported-feature error for this platform surface",
-      "failureShape": "stable unsupported diagnostic",
-      "notes": "local runtime returns an explicit unsupported-feature error for this platform surface"
+      "failureShape": "exception type/message parity, including null and bounds errors",
+      "notes": "local runtime returns a deterministic NBARecommendations DTO with an empty recommendations list without calling NBA services"
     },
     {
       "id": "ConnectApi.NextBestAction.executeStrategy(String,Integer,String)",
@@ -439575,12 +439585,11 @@
         "Integer",
         "String"
       ],
-      "status": "unsupported",
-      "mode": "local-contract",
+      "status": "implemented",
+      "mode": "compile-shape",
       "owner": "vm-stdlib",
-      "unsupportedReason": "local runtime returns an explicit unsupported-feature error for this platform surface",
-      "failureShape": "stable unsupported diagnostic",
-      "notes": "local runtime returns an explicit unsupported-feature error for this platform surface"
+      "failureShape": "exception type/message parity, including null and bounds errors",
+      "notes": "local runtime returns a deterministic NBARecommendations DTO with an empty recommendations list without calling NBA services"
     },
     {
       "id": "ConnectApi.NextBestAction.executeStrategy(String,Integer,String,Boolean)",
@@ -439595,12 +439604,11 @@
         "String",
         "Boolean"
       ],
-      "status": "unsupported",
-      "mode": "local-contract",
+      "status": "implemented",
+      "mode": "compile-shape",
       "owner": "vm-stdlib",
-      "unsupportedReason": "local runtime returns an explicit unsupported-feature error for this platform surface",
-      "failureShape": "stable unsupported diagnostic",
-      "notes": "local runtime returns an explicit unsupported-feature error for this platform surface"
+      "failureShape": "exception type/message parity, including null and bounds errors",
+      "notes": "local runtime returns a deterministic NBARecommendations DTO with an empty recommendations list without calling NBA services"
     },
     {
       "id": "ConnectApi.NextBestAction.getRecommendation(String)",
@@ -439665,12 +439673,11 @@
       "parameters": [
         "ConnectApi.RecommendationReactionInput"
       ],
-      "status": "unsupported",
-      "mode": "local-contract",
+      "status": "implemented",
+      "mode": "compile-shape",
       "owner": "vm-stdlib",
-      "unsupportedReason": "local runtime returns an explicit unsupported-feature error for this platform surface",
-      "failureShape": "stable unsupported diagnostic",
-      "notes": "local runtime returns an explicit unsupported-feature error for this platform surface"
+      "failureShape": "exception type/message parity, including null and bounds errors",
+      "notes": "local runtime returns a deterministic RecommendationReaction DTO echoing the local reaction input without calling NBA services"
     },
     {
       "id": "ConnectApi.NftSettingsOutput",
@@ -457137,7 +457144,7 @@
       "mode": "passive-dto",
       "owner": "vm-stdlib",
       "failureShape": "constructor exception type and message parity",
-      "notes": "passive generated platform method returns a typed default value unless runtime code special-cases it"
+      "notes": "shape is available; behavior is passive/default unless runtime code special-cases it"
     },
     {
       "id": "ConnectApi.Orchestration.clone()",
@@ -457181,7 +457188,7 @@
       "mode": "compile-shape",
       "owner": "vm-stdlib",
       "failureShape": "exception type/message parity, including null and bounds errors",
-      "notes": "ConnectApi read/search method returns a deterministic local empty typed DTO/result without live service mutation"
+      "notes": "local runtime returns a deterministic OrchestrationInstanceCollection DTO with an empty instances list without calling Orchestration services"
     },
     {
       "id": "ConnectApi.Orchestration.getOrchestrationInstanceCollection(String,String)",
@@ -457198,7 +457205,303 @@
       "mode": "compile-shape",
       "owner": "vm-stdlib",
       "failureShape": "exception type/message parity, including null and bounds errors",
-      "notes": "ConnectApi read/search method returns a deterministic local empty typed DTO/result without live service mutation"
+      "notes": "local runtime returns a deterministic OrchestrationInstanceCollection DTO with an empty instances list without calling Orchestration services"
+    },
+    {
+      "id": "ConnectApi.Orchestration.publishOrchestrationEvent(ConnectApi.OrchestrationEventInfo)",
+      "type": "ConnectApi.Orchestration",
+      "member": "publishOrchestrationEvent",
+      "kind": "method",
+      "static": true,
+      "returnType": "ConnectApi.OrchestrationEvent",
+      "parameters": [
+        "ConnectApi.OrchestrationEventInfo"
+      ],
+      "status": "implemented",
+      "mode": "compile-shape",
+      "owner": "vm-stdlib",
+      "failureShape": "exception type/message parity, including null and bounds errors",
+      "notes": "local runtime returns a deterministic OrchestrationEvent DTO echoing the local event input without calling Orchestration services"
+    },
+    {
+      "id": "ConnectApi.OrchestrationEvent",
+      "type": "ConnectApi.OrchestrationEvent",
+      "kind": "class",
+      "status": "passive-default",
+      "mode": "compile-shape",
+      "owner": "vm-stdlib",
+      "notes": "standard platform type is available to parser and semantic analysis"
+    },
+    {
+      "id": "ConnectApi.OrchestrationEvent.\u003cinit\u003e()",
+      "type": "ConnectApi.OrchestrationEvent",
+      "member": "OrchestrationEvent",
+      "kind": "constructor",
+      "status": "passive-default",
+      "mode": "passive-dto",
+      "owner": "vm-stdlib",
+      "failureShape": "constructor exception type and message parity",
+      "notes": "passive generated platform method returns a typed default value unless runtime code special-cases it"
+    },
+    {
+      "id": "ConnectApi.OrchestrationEvent.clone()",
+      "type": "ConnectApi.OrchestrationEvent",
+      "member": "clone",
+      "kind": "method",
+      "returnType": "Object",
+      "status": "implemented",
+      "mode": "compile-shape",
+      "owner": "vm-stdlib",
+      "failureShape": "exception type/message parity, including null and bounds errors",
+      "notes": "generic Object method is handled by the VM for runtime values"
+    },
+    {
+      "id": "ConnectApi.OrchestrationEvent.equals(Object)",
+      "type": "ConnectApi.OrchestrationEvent",
+      "member": "equals",
+      "kind": "method",
+      "returnType": "Boolean",
+      "parameters": [
+        "Object"
+      ],
+      "status": "implemented",
+      "mode": "compile-shape",
+      "owner": "vm-stdlib",
+      "normalization": "normalize object identity semantics for deterministic local comparison",
+      "failureShape": "exception type/message parity, including null and bounds errors",
+      "notes": "generic Object method is handled by the VM for runtime values"
+    },
+    {
+      "id": "ConnectApi.OrchestrationEvent.getBuildVersion()",
+      "type": "ConnectApi.OrchestrationEvent",
+      "member": "getBuildVersion",
+      "kind": "method",
+      "returnType": "Double",
+      "status": "passive-default",
+      "mode": "passive-dto",
+      "owner": "vm-stdlib",
+      "failureShape": "exception type/message parity, including null and bounds errors",
+      "notes": "passive generated DTO getter/setter returns or mutates the matching property when available, otherwise uses a typed default"
+    },
+    {
+      "id": "ConnectApi.OrchestrationEvent.hashCode()",
+      "type": "ConnectApi.OrchestrationEvent",
+      "member": "hashCode",
+      "kind": "method",
+      "returnType": "Integer",
+      "status": "implemented",
+      "mode": "compile-shape",
+      "owner": "vm-stdlib",
+      "normalization": "normalize object identity semantics for deterministic local comparison",
+      "failureShape": "exception type/message parity, including null and bounds errors",
+      "notes": "generic Object method is handled by the VM for runtime values"
+    },
+    {
+      "id": "ConnectApi.OrchestrationEvent.isSuccess()",
+      "type": "ConnectApi.OrchestrationEvent",
+      "member": "isSuccess",
+      "kind": "property",
+      "returnType": "Boolean",
+      "status": "passive-default",
+      "mode": "passive-dto",
+      "owner": "vm-stdlib",
+      "notes": "shape is available; behavior is passive/default unless runtime code special-cases it"
+    },
+    {
+      "id": "ConnectApi.OrchestrationEvent.orchestrationInstanceId()",
+      "type": "ConnectApi.OrchestrationEvent",
+      "member": "orchestrationInstanceId",
+      "kind": "property",
+      "returnType": "String",
+      "status": "passive-default",
+      "mode": "passive-dto",
+      "owner": "vm-stdlib",
+      "notes": "shape is available; behavior is passive/default unless runtime code special-cases it"
+    },
+    {
+      "id": "ConnectApi.OrchestrationEvent.stageStepInstanceId()",
+      "type": "ConnectApi.OrchestrationEvent",
+      "member": "stageStepInstanceId",
+      "kind": "property",
+      "returnType": "String",
+      "status": "passive-default",
+      "mode": "passive-dto",
+      "owner": "vm-stdlib",
+      "notes": "shape is available; behavior is passive/default unless runtime code special-cases it"
+    },
+    {
+      "id": "ConnectApi.OrchestrationEvent.toString()",
+      "type": "ConnectApi.OrchestrationEvent",
+      "member": "toString",
+      "kind": "method",
+      "returnType": "String",
+      "status": "implemented",
+      "mode": "compile-shape",
+      "owner": "vm-stdlib",
+      "failureShape": "exception type/message parity, including null and bounds errors",
+      "notes": "generic Object method is handled by the VM for runtime values"
+    },
+    {
+      "id": "ConnectApi.OrchestrationEvent.workAssignmentId()",
+      "type": "ConnectApi.OrchestrationEvent",
+      "member": "workAssignmentId",
+      "kind": "property",
+      "returnType": "String",
+      "status": "passive-default",
+      "mode": "passive-dto",
+      "owner": "vm-stdlib",
+      "notes": "shape is available; behavior is passive/default unless runtime code special-cases it"
+    },
+    {
+      "id": "ConnectApi.OrchestrationEvent.workStatus()",
+      "type": "ConnectApi.OrchestrationEvent",
+      "member": "workStatus",
+      "kind": "property",
+      "returnType": "ConnectApi.OrchestrationWorkStatus",
+      "status": "passive-default",
+      "mode": "passive-dto",
+      "owner": "vm-stdlib",
+      "notes": "shape is available; behavior is passive/default unless runtime code special-cases it"
+    },
+    {
+      "id": "ConnectApi.OrchestrationEventInfo",
+      "type": "ConnectApi.OrchestrationEventInfo",
+      "kind": "class",
+      "status": "passive-default",
+      "mode": "compile-shape",
+      "owner": "vm-stdlib",
+      "notes": "standard platform type is available to parser and semantic analysis"
+    },
+    {
+      "id": "ConnectApi.OrchestrationEventInfo.\u003cinit\u003e()",
+      "type": "ConnectApi.OrchestrationEventInfo",
+      "member": "OrchestrationEventInfo",
+      "kind": "constructor",
+      "status": "passive-default",
+      "mode": "passive-dto",
+      "owner": "vm-stdlib",
+      "failureShape": "constructor exception type and message parity",
+      "notes": "passive generated platform method returns a typed default value unless runtime code special-cases it"
+    },
+    {
+      "id": "ConnectApi.OrchestrationEventInfo.clone()",
+      "type": "ConnectApi.OrchestrationEventInfo",
+      "member": "clone",
+      "kind": "method",
+      "returnType": "Object",
+      "status": "implemented",
+      "mode": "compile-shape",
+      "owner": "vm-stdlib",
+      "failureShape": "exception type/message parity, including null and bounds errors",
+      "notes": "generic Object method is handled by the VM for runtime values"
+    },
+    {
+      "id": "ConnectApi.OrchestrationEventInfo.equals(Object)",
+      "type": "ConnectApi.OrchestrationEventInfo",
+      "member": "equals",
+      "kind": "method",
+      "returnType": "Boolean",
+      "parameters": [
+        "Object"
+      ],
+      "status": "implemented",
+      "mode": "compile-shape",
+      "owner": "vm-stdlib",
+      "normalization": "normalize object identity semantics for deterministic local comparison",
+      "failureShape": "exception type/message parity, including null and bounds errors",
+      "notes": "generic Object method is handled by the VM for runtime values"
+    },
+    {
+      "id": "ConnectApi.OrchestrationEventInfo.eventType()",
+      "type": "ConnectApi.OrchestrationEventInfo",
+      "member": "eventType",
+      "kind": "property",
+      "returnType": "String",
+      "status": "passive-default",
+      "mode": "passive-dto",
+      "owner": "vm-stdlib",
+      "notes": "shape is available; behavior is passive/default unless runtime code special-cases it"
+    },
+    {
+      "id": "ConnectApi.OrchestrationEventInfo.getBuildVersion()",
+      "type": "ConnectApi.OrchestrationEventInfo",
+      "member": "getBuildVersion",
+      "kind": "method",
+      "returnType": "Double",
+      "status": "passive-default",
+      "mode": "passive-dto",
+      "owner": "vm-stdlib",
+      "failureShape": "exception type/message parity, including null and bounds errors",
+      "notes": "passive generated DTO getter/setter returns or mutates the matching property when available, otherwise uses a typed default"
+    },
+    {
+      "id": "ConnectApi.OrchestrationEventInfo.hashCode()",
+      "type": "ConnectApi.OrchestrationEventInfo",
+      "member": "hashCode",
+      "kind": "method",
+      "returnType": "Integer",
+      "status": "implemented",
+      "mode": "compile-shape",
+      "owner": "vm-stdlib",
+      "normalization": "normalize object identity semantics for deterministic local comparison",
+      "failureShape": "exception type/message parity, including null and bounds errors",
+      "notes": "generic Object method is handled by the VM for runtime values"
+    },
+    {
+      "id": "ConnectApi.OrchestrationEventInfo.orchestrationInstanceId()",
+      "type": "ConnectApi.OrchestrationEventInfo",
+      "member": "orchestrationInstanceId",
+      "kind": "property",
+      "returnType": "String",
+      "status": "passive-default",
+      "mode": "passive-dto",
+      "owner": "vm-stdlib",
+      "notes": "shape is available; behavior is passive/default unless runtime code special-cases it"
+    },
+    {
+      "id": "ConnectApi.OrchestrationEventInfo.stageStepInstanceId()",
+      "type": "ConnectApi.OrchestrationEventInfo",
+      "member": "stageStepInstanceId",
+      "kind": "property",
+      "returnType": "String",
+      "status": "passive-default",
+      "mode": "passive-dto",
+      "owner": "vm-stdlib",
+      "notes": "shape is available; behavior is passive/default unless runtime code special-cases it"
+    },
+    {
+      "id": "ConnectApi.OrchestrationEventInfo.toString()",
+      "type": "ConnectApi.OrchestrationEventInfo",
+      "member": "toString",
+      "kind": "method",
+      "returnType": "String",
+      "status": "implemented",
+      "mode": "compile-shape",
+      "owner": "vm-stdlib",
+      "failureShape": "exception type/message parity, including null and bounds errors",
+      "notes": "generic Object method is handled by the VM for runtime values"
+    },
+    {
+      "id": "ConnectApi.OrchestrationEventInfo.workAssignmentId()",
+      "type": "ConnectApi.OrchestrationEventInfo",
+      "member": "workAssignmentId",
+      "kind": "property",
+      "returnType": "String",
+      "status": "passive-default",
+      "mode": "passive-dto",
+      "owner": "vm-stdlib",
+      "notes": "shape is available; behavior is passive/default unless runtime code special-cases it"
+    },
+    {
+      "id": "ConnectApi.OrchestrationEventInfo.workStatus()",
+      "type": "ConnectApi.OrchestrationEventInfo",
+      "member": "workStatus",
+      "kind": "property",
+      "returnType": "ConnectApi.OrchestrationWorkStatus",
+      "status": "passive-default",
+      "mode": "passive-dto",
+      "owner": "vm-stdlib",
+      "notes": "shape is available; behavior is passive/default unless runtime code special-cases it"
     },
     {
       "id": "ConnectApi.OrchestrationInstance",
@@ -457745,6 +458048,28 @@
       "notes": "shape is available; behavior is passive/default unless runtime code special-cases it"
     },
     {
+      "id": "ConnectApi.OrchestrationStageInstance.position()",
+      "type": "ConnectApi.OrchestrationStageInstance",
+      "member": "position",
+      "kind": "property",
+      "returnType": "Object",
+      "status": "passive-default",
+      "mode": "passive-dto",
+      "owner": "vm-stdlib",
+      "notes": "shape is available; behavior is passive/default unless runtime code special-cases it"
+    },
+    {
+      "id": "ConnectApi.OrchestrationStageInstance.stageStepInstances()",
+      "type": "ConnectApi.OrchestrationStageInstance",
+      "member": "stageStepInstances",
+      "kind": "property",
+      "returnType": "List\u003cConnectApi.OrchestrationStepInstance\u003e",
+      "status": "passive-default",
+      "mode": "passive-dto",
+      "owner": "vm-stdlib",
+      "notes": "shape is available; behavior is passive/default unless runtime code special-cases it"
+    },
+    {
       "id": "ConnectApi.OrchestrationStageInstance.status()",
       "type": "ConnectApi.OrchestrationStageInstance",
       "member": "status",
@@ -457985,6 +458310,28 @@
       "notes": "generic Object method is handled by the VM for runtime values"
     },
     {
+      "id": "ConnectApi.OrchestrationStepInstance.type()",
+      "type": "ConnectApi.OrchestrationStepInstance",
+      "member": "type",
+      "kind": "property",
+      "returnType": "ConnectApi.OrchestrationStepType",
+      "status": "passive-default",
+      "mode": "passive-dto",
+      "owner": "vm-stdlib",
+      "notes": "shape is available; behavior is passive/default unless runtime code special-cases it"
+    },
+    {
+      "id": "ConnectApi.OrchestrationStepInstance.workAssignments()",
+      "type": "ConnectApi.OrchestrationStepInstance",
+      "member": "workAssignments",
+      "kind": "property",
+      "returnType": "List\u003cConnectApi.OrchestrationWorkAssignment\u003e",
+      "status": "passive-default",
+      "mode": "passive-dto",
+      "owner": "vm-stdlib",
+      "notes": "shape is available; behavior is passive/default unless runtime code special-cases it"
+    },
+    {
       "id": "ConnectApi.OrchestrationStepInstance.workItems()",
       "type": "ConnectApi.OrchestrationStepInstance",
       "member": "workItems",
@@ -458149,6 +458496,18 @@
       "notes": "enum constant is materialized by the VM as a deterministic typed enum value"
     },
     {
+      "id": "ConnectApi.OrchestrationStepType.Task()",
+      "type": "ConnectApi.OrchestrationStepType",
+      "member": "Task",
+      "kind": "property",
+      "static": true,
+      "returnType": "ConnectApi.OrchestrationStepType",
+      "status": "implemented",
+      "mode": "passive-dto",
+      "owner": "vm-stdlib",
+      "notes": "enum constant is materialized by the VM as a deterministic typed enum value"
+    },
+    {
       "id": "ConnectApi.OrchestrationStepType.equals(Object)",
       "type": "ConnectApi.OrchestrationStepType",
       "member": "equals",
@@ -458223,6 +458582,179 @@
       "owner": "vm-stdlib",
       "failureShape": "exception type/message parity, including null and bounds errors",
       "notes": "generic enum method is handled by the VM for enum values"
+    },
+    {
+      "id": "ConnectApi.OrchestrationWorkAssignment",
+      "type": "ConnectApi.OrchestrationWorkAssignment",
+      "kind": "class",
+      "status": "passive-default",
+      "mode": "compile-shape",
+      "owner": "vm-stdlib",
+      "notes": "standard platform type is available to parser and semantic analysis"
+    },
+    {
+      "id": "ConnectApi.OrchestrationWorkAssignment.\u003cinit\u003e()",
+      "type": "ConnectApi.OrchestrationWorkAssignment",
+      "member": "OrchestrationWorkAssignment",
+      "kind": "constructor",
+      "status": "passive-default",
+      "mode": "passive-dto",
+      "owner": "vm-stdlib",
+      "failureShape": "constructor exception type and message parity",
+      "notes": "passive generated platform method returns a typed default value unless runtime code special-cases it"
+    },
+    {
+      "id": "ConnectApi.OrchestrationWorkAssignment.assigneeId()",
+      "type": "ConnectApi.OrchestrationWorkAssignment",
+      "member": "assigneeId",
+      "kind": "property",
+      "returnType": "Object",
+      "status": "passive-default",
+      "mode": "passive-dto",
+      "owner": "vm-stdlib",
+      "notes": "shape is available; behavior is passive/default unless runtime code special-cases it"
+    },
+    {
+      "id": "ConnectApi.OrchestrationWorkAssignment.clone()",
+      "type": "ConnectApi.OrchestrationWorkAssignment",
+      "member": "clone",
+      "kind": "method",
+      "returnType": "Object",
+      "status": "implemented",
+      "mode": "compile-shape",
+      "owner": "vm-stdlib",
+      "failureShape": "exception type/message parity, including null and bounds errors",
+      "notes": "generic Object method is handled by the VM for runtime values"
+    },
+    {
+      "id": "ConnectApi.OrchestrationWorkAssignment.contextRecordId()",
+      "type": "ConnectApi.OrchestrationWorkAssignment",
+      "member": "contextRecordId",
+      "kind": "property",
+      "returnType": "Object",
+      "status": "passive-default",
+      "mode": "passive-dto",
+      "owner": "vm-stdlib",
+      "notes": "shape is available; behavior is passive/default unless runtime code special-cases it"
+    },
+    {
+      "id": "ConnectApi.OrchestrationWorkAssignment.description()",
+      "type": "ConnectApi.OrchestrationWorkAssignment",
+      "member": "description",
+      "kind": "property",
+      "returnType": "Object",
+      "status": "passive-default",
+      "mode": "passive-dto",
+      "owner": "vm-stdlib",
+      "notes": "shape is available; behavior is passive/default unless runtime code special-cases it"
+    },
+    {
+      "id": "ConnectApi.OrchestrationWorkAssignment.equals(Object)",
+      "type": "ConnectApi.OrchestrationWorkAssignment",
+      "member": "equals",
+      "kind": "method",
+      "returnType": "Boolean",
+      "parameters": [
+        "Object"
+      ],
+      "status": "implemented",
+      "mode": "compile-shape",
+      "owner": "vm-stdlib",
+      "normalization": "normalize object identity semantics for deterministic local comparison",
+      "failureShape": "exception type/message parity, including null and bounds errors",
+      "notes": "generic Object method is handled by the VM for runtime values"
+    },
+    {
+      "id": "ConnectApi.OrchestrationWorkAssignment.getBuildVersion()",
+      "type": "ConnectApi.OrchestrationWorkAssignment",
+      "member": "getBuildVersion",
+      "kind": "method",
+      "returnType": "Double",
+      "status": "passive-default",
+      "mode": "passive-dto",
+      "owner": "vm-stdlib",
+      "failureShape": "exception type/message parity, including null and bounds errors",
+      "notes": "passive generated DTO getter/setter returns or mutates the matching property when available, otherwise uses a typed default"
+    },
+    {
+      "id": "ConnectApi.OrchestrationWorkAssignment.hashCode()",
+      "type": "ConnectApi.OrchestrationWorkAssignment",
+      "member": "hashCode",
+      "kind": "method",
+      "returnType": "Integer",
+      "status": "implemented",
+      "mode": "compile-shape",
+      "owner": "vm-stdlib",
+      "normalization": "normalize object identity semantics for deterministic local comparison",
+      "failureShape": "exception type/message parity, including null and bounds errors",
+      "notes": "generic Object method is handled by the VM for runtime values"
+    },
+    {
+      "id": "ConnectApi.OrchestrationWorkAssignment.id()",
+      "type": "ConnectApi.OrchestrationWorkAssignment",
+      "member": "id",
+      "kind": "property",
+      "returnType": "Object",
+      "status": "passive-default",
+      "mode": "passive-dto",
+      "owner": "vm-stdlib",
+      "notes": "shape is available; behavior is passive/default unless runtime code special-cases it"
+    },
+    {
+      "id": "ConnectApi.OrchestrationWorkAssignment.label()",
+      "type": "ConnectApi.OrchestrationWorkAssignment",
+      "member": "label",
+      "kind": "property",
+      "returnType": "Object",
+      "status": "passive-default",
+      "mode": "passive-dto",
+      "owner": "vm-stdlib",
+      "notes": "shape is available; behavior is passive/default unless runtime code special-cases it"
+    },
+    {
+      "id": "ConnectApi.OrchestrationWorkAssignment.screenFlowId()",
+      "type": "ConnectApi.OrchestrationWorkAssignment",
+      "member": "screenFlowId",
+      "kind": "property",
+      "returnType": "Object",
+      "status": "passive-default",
+      "mode": "passive-dto",
+      "owner": "vm-stdlib",
+      "notes": "shape is available; behavior is passive/default unless runtime code special-cases it"
+    },
+    {
+      "id": "ConnectApi.OrchestrationWorkAssignment.screenFlowInputParameters()",
+      "type": "ConnectApi.OrchestrationWorkAssignment",
+      "member": "screenFlowInputParameters",
+      "kind": "property",
+      "returnType": "Object",
+      "status": "passive-default",
+      "mode": "passive-dto",
+      "owner": "vm-stdlib",
+      "notes": "shape is available; behavior is passive/default unless runtime code special-cases it"
+    },
+    {
+      "id": "ConnectApi.OrchestrationWorkAssignment.status()",
+      "type": "ConnectApi.OrchestrationWorkAssignment",
+      "member": "status",
+      "kind": "property",
+      "returnType": "Object",
+      "status": "passive-default",
+      "mode": "passive-dto",
+      "owner": "vm-stdlib",
+      "notes": "shape is available; behavior is passive/default unless runtime code special-cases it"
+    },
+    {
+      "id": "ConnectApi.OrchestrationWorkAssignment.toString()",
+      "type": "ConnectApi.OrchestrationWorkAssignment",
+      "member": "toString",
+      "kind": "method",
+      "returnType": "String",
+      "status": "implemented",
+      "mode": "compile-shape",
+      "owner": "vm-stdlib",
+      "failureShape": "exception type/message parity, including null and bounds errors",
+      "notes": "generic Object method is handled by the VM for runtime values"
     },
     {
       "id": "ConnectApi.OrchestrationWorkItem",
@@ -458549,6 +459081,201 @@
       "owner": "vm-stdlib",
       "failureShape": "exception type/message parity, including null and bounds errors",
       "notes": "generic enum method is handled by the VM for enum values"
+    },
+    {
+      "id": "ConnectApi.OrchestrationWorkStatus",
+      "type": "ConnectApi.OrchestrationWorkStatus",
+      "kind": "enum",
+      "status": "passive-default",
+      "mode": "compile-shape",
+      "owner": "vm-stdlib",
+      "notes": "standard platform type is available to parser and semantic analysis"
+    },
+    {
+      "id": "ConnectApi.OrchestrationWorkStatus.FlowCompleted()",
+      "type": "ConnectApi.OrchestrationWorkStatus",
+      "member": "FlowCompleted",
+      "kind": "property",
+      "static": true,
+      "returnType": "ConnectApi.OrchestrationWorkStatus",
+      "status": "implemented",
+      "mode": "passive-dto",
+      "owner": "vm-stdlib",
+      "notes": "enum constant is materialized by the VM as a deterministic typed enum value"
+    },
+    {
+      "id": "ConnectApi.OrchestrationWorkStatus.equals(Object)",
+      "type": "ConnectApi.OrchestrationWorkStatus",
+      "member": "equals",
+      "kind": "method",
+      "returnType": "Boolean",
+      "parameters": [
+        "Object"
+      ],
+      "status": "implemented",
+      "mode": "compile-shape",
+      "owner": "vm-stdlib",
+      "normalization": "normalize object identity semantics for deterministic local comparison",
+      "failureShape": "exception type/message parity, including null and bounds errors",
+      "notes": "generic Object method is handled by the VM for runtime values"
+    },
+    {
+      "id": "ConnectApi.OrchestrationWorkStatus.hashCode()",
+      "type": "ConnectApi.OrchestrationWorkStatus",
+      "member": "hashCode",
+      "kind": "method",
+      "returnType": "Integer",
+      "status": "implemented",
+      "mode": "compile-shape",
+      "owner": "vm-stdlib",
+      "normalization": "normalize object identity semantics for deterministic local comparison",
+      "failureShape": "exception type/message parity, including null and bounds errors",
+      "notes": "generic Object method is handled by the VM for runtime values"
+    },
+    {
+      "id": "ConnectApi.OrchestrationWorkStatus.ordinal()",
+      "type": "ConnectApi.OrchestrationWorkStatus",
+      "member": "ordinal",
+      "kind": "method",
+      "returnType": "Integer",
+      "status": "implemented",
+      "mode": "compile-shape",
+      "owner": "vm-stdlib",
+      "failureShape": "exception type/message parity, including null and bounds errors",
+      "notes": "generic enum method is handled by the VM for enum values"
+    },
+    {
+      "id": "ConnectApi.OrchestrationWorkStatus.valueOf(String)",
+      "type": "ConnectApi.OrchestrationWorkStatus",
+      "member": "valueOf",
+      "kind": "method",
+      "static": true,
+      "returnType": "ConnectApi.OrchestrationWorkStatus",
+      "parameters": [
+        "String"
+      ],
+      "status": "implemented",
+      "mode": "org-diff",
+      "evidenceId": "stub.connectapi-orchestrationworkstatus.valueof.sig-string",
+      "owner": "vm-stdlib",
+      "requiresOrgEvidence": true,
+      "failureShape": "exception type/message parity, including null and bounds errors",
+      "oddityRisk": "medium",
+      "edgeTags": [
+        "parse-errors"
+      ],
+      "notes": "generic enum method is handled by the VM for enum values"
+    },
+    {
+      "id": "ConnectApi.OrchestrationWorkStatus.values()",
+      "type": "ConnectApi.OrchestrationWorkStatus",
+      "member": "values",
+      "kind": "method",
+      "static": true,
+      "returnType": "List\u003cConnectApi.OrchestrationWorkStatus\u003e",
+      "status": "implemented",
+      "mode": "compile-shape",
+      "owner": "vm-stdlib",
+      "failureShape": "exception type/message parity, including null and bounds errors",
+      "notes": "generic enum method is handled by the VM for enum values"
+    },
+    {
+      "id": "ConnectApi.Orchestrator",
+      "type": "ConnectApi.Orchestrator",
+      "kind": "class",
+      "status": "passive-default",
+      "mode": "compile-shape",
+      "owner": "vm-stdlib",
+      "notes": "standard platform type is available to parser and semantic analysis"
+    },
+    {
+      "id": "ConnectApi.Orchestrator.\u003cinit\u003e()",
+      "type": "ConnectApi.Orchestrator",
+      "member": "Orchestrator",
+      "kind": "constructor",
+      "status": "passive-default",
+      "mode": "passive-dto",
+      "owner": "vm-stdlib",
+      "failureShape": "constructor exception type and message parity",
+      "notes": "shape is available; behavior is passive/default unless runtime code special-cases it"
+    },
+    {
+      "id": "ConnectApi.Orchestrator.clone()",
+      "type": "ConnectApi.Orchestrator",
+      "member": "clone",
+      "kind": "method",
+      "returnType": "Object",
+      "status": "implemented",
+      "mode": "compile-shape",
+      "owner": "vm-stdlib",
+      "failureShape": "exception type/message parity, including null and bounds errors",
+      "notes": "generic Object method is handled by the VM for runtime values"
+    },
+    {
+      "id": "ConnectApi.Orchestrator.getOrchestrationInstance(String)",
+      "type": "ConnectApi.Orchestrator",
+      "member": "getOrchestrationInstance",
+      "kind": "method",
+      "static": true,
+      "returnType": "ConnectApi.OrchestrationInstance",
+      "parameters": [
+        "String"
+      ],
+      "status": "unsupported",
+      "mode": "local-contract",
+      "owner": "vm-stdlib",
+      "unsupportedReason": "local runtime returns an explicit unsupported-feature error for this platform surface",
+      "failureShape": "stable unsupported diagnostic",
+      "notes": "local runtime returns an explicit unsupported-feature error for this platform surface"
+    },
+    {
+      "id": "ConnectApi.Orchestrator.getOrchestrationInstanceCollection(String)",
+      "type": "ConnectApi.Orchestrator",
+      "member": "getOrchestrationInstanceCollection",
+      "kind": "method",
+      "static": true,
+      "returnType": "ConnectApi.OrchestrationInstanceCollection",
+      "parameters": [
+        "String"
+      ],
+      "status": "implemented",
+      "mode": "compile-shape",
+      "owner": "vm-stdlib",
+      "failureShape": "exception type/message parity, including null and bounds errors",
+      "notes": "local runtime returns a deterministic OrchestrationInstanceCollection DTO with an empty instances list without calling Orchestration services"
+    },
+    {
+      "id": "ConnectApi.Orchestrator.getOrchestrationInstanceCollection(String,String)",
+      "type": "ConnectApi.Orchestrator",
+      "member": "getOrchestrationInstanceCollection",
+      "kind": "method",
+      "static": true,
+      "returnType": "ConnectApi.OrchestrationInstanceCollection",
+      "parameters": [
+        "String",
+        "String"
+      ],
+      "status": "implemented",
+      "mode": "compile-shape",
+      "owner": "vm-stdlib",
+      "failureShape": "exception type/message parity, including null and bounds errors",
+      "notes": "local runtime returns a deterministic OrchestrationInstanceCollection DTO with an empty instances list without calling Orchestration services"
+    },
+    {
+      "id": "ConnectApi.Orchestrator.publishOrchestrationEvent(ConnectApi.OrchestrationEventInfo)",
+      "type": "ConnectApi.Orchestrator",
+      "member": "publishOrchestrationEvent",
+      "kind": "method",
+      "static": true,
+      "returnType": "ConnectApi.OrchestrationEvent",
+      "parameters": [
+        "ConnectApi.OrchestrationEventInfo"
+      ],
+      "status": "implemented",
+      "mode": "compile-shape",
+      "owner": "vm-stdlib",
+      "failureShape": "exception type/message parity, including null and bounds errors",
+      "notes": "local runtime returns a deterministic OrchestrationEvent DTO echoing the local event input without calling Orchestration services"
     },
     {
       "id": "ConnectApi.OrderAdjustmentGroupType",
@@ -583089,7 +583816,7 @@
       "evidence": [
         "stdlib matrix: Search.find"
       ],
-      "notes": "Returns deterministic SearchResult DTOs from Test.setFixedSearchResults; no external search ranking/snippets."
+      "notes": "Returns deterministic SearchResult DTOs from fixed search results or local org records; no external ranking, stemming, synonyms, language, or rich snippets."
     },
     {
       "id": "ConnectApi.Search.findAndGroup(String)",
@@ -681627,7 +682354,7 @@
       "evidence": [
         "stdlib matrix: Crypto.generateDigest"
       ],
-      "notes": "MD5, SHA1, and SHA-256."
+      "notes": "MD5, SHA-1/SHA1, SHA-256/SHA256, SHA-384/SHA384, SHA-512/SHA512, and SHA3-256/384/512 are modeled; unsupported digest names raise local SecurityException."
     },
     {
       "id": "Crypto.generateMac(String,Blob,Blob)",
@@ -699484,7 +700211,7 @@
       "evidence": [
         "stdlib matrix: Decimal.round"
       ],
-      "notes": "Uses Go round-half-away behavior."
+      "notes": "Uses deterministic local HALF_UP tie behavior for finite local Decimal values; full Salesforce Decimal precision is not modeled."
     },
     {
       "id": "Decimal.round(RoundingMode)",
@@ -699508,7 +700235,7 @@
       "evidence": [
         "stdlib matrix: Decimal.round"
       ],
-      "notes": "Uses Go round-half-away behavior."
+      "notes": "Uses deterministic local HALF_UP tie behavior for finite local Decimal values; full Salesforce Decimal precision is not modeled."
     },
     {
       "id": "Decimal.scale()",
@@ -699550,7 +700277,7 @@
       "evidence": [
         "stdlib matrix: Decimal.setScale"
       ],
-      "notes": "Non-negative scale only; advanced rounding modes not modeled."
+      "notes": "Models finite local Decimal values, negative scale, and common RoundingMode ties up to the local scale fence; full Salesforce Decimal precision is not modeled."
     },
     {
       "id": "Decimal.setScale(Integer,RoundingMode)",
@@ -699575,7 +700302,7 @@
       "evidence": [
         "stdlib matrix: Decimal.setScale"
       ],
-      "notes": "Non-negative scale only; advanced rounding modes not modeled."
+      "notes": "Models finite local Decimal values, negative scale, and common RoundingMode ties up to the local scale fence; full Salesforce Decimal precision is not modeled."
     },
     {
       "id": "Decimal.stripTrailingZeros()",
@@ -701852,7 +702579,7 @@
       "evidence": [
         "stdlib matrix: EncodingUtil.urlDecode"
       ],
-      "notes": "Uses query unescape; charset validation is not modeled."
+      "notes": "Models URL form decoding for UTF-8, US-ASCII, and ISO-8859-1 aliases; broader Salesforce charset replacement behavior is not modeled."
     },
     {
       "id": "EncodingUtil.urlEncode(String,String)",
@@ -701874,7 +702601,7 @@
       "evidence": [
         "stdlib matrix: EncodingUtil.urlEncode"
       ],
-      "notes": "Uses query escape; charset validation is not modeled."
+      "notes": "Models URL form encoding for UTF-8, US-ASCII, and ISO-8859-1 aliases with strict local charset checks; broader Salesforce charset replacement behavior is not modeled."
     },
     {
       "id": "EnhancedChannel.EinsteinIntelligenceSignals",
@@ -710458,7 +711185,7 @@
       "evidence": [
         "stdlib matrix: JSON.deserialize"
       ],
-      "notes": "SObject, class, collection, and primitive shapes for supported subset."
+      "notes": "SObject, class, inner DTO, enum, collection, primitive, and string-key map shapes for supported targets; unsupported map key targets remain fenced."
     },
     {
       "id": "JSON.deserializeStrict(String,Type)",
@@ -710487,7 +711214,7 @@
       "evidence": [
         "stdlib matrix: JSON.deserializeStrict"
       ],
-      "notes": "Rejects unknown fields for supported schema/class targets."
+      "notes": "Rejects unknown fields for supported schema/class targets, including nested local DTO fields; unsupported target coercions remain outside the local model."
     },
     {
       "id": "JSON.deserializeUntyped(String)",
@@ -710515,7 +711242,7 @@
       "evidence": [
         "stdlib matrix: JSON.deserializeUntyped"
       ],
-      "notes": "Maps JSON into local primitive/list/map values."
+      "notes": "Maps JSON into local primitive/list/map values with deterministic Apex-shaped containers; full Salesforce parser edge parity is not modeled."
     },
     {
       "id": "JSON.serialize(Object)",
@@ -710543,7 +711270,7 @@
       "evidence": [
         "stdlib matrix: JSON.serialize"
       ],
-      "notes": "Includes suppressApexObjectNulls overload for supported values."
+      "notes": "Serializes supported Apex DTO, enum, SObject, collection, primitive, and suppressApexObjectNulls values; full Salesforce generator edge parity is not modeled."
     },
     {
       "id": "JSON.serialize(Object,Boolean)",
@@ -710572,7 +711299,7 @@
       "evidence": [
         "stdlib matrix: JSON.serialize"
       ],
-      "notes": "Includes suppressApexObjectNulls overload for supported values."
+      "notes": "Serializes supported Apex DTO, enum, SObject, collection, primitive, and suppressApexObjectNulls values; full Salesforce generator edge parity is not modeled."
     },
     {
       "id": "JSON.serializePretty(Object)",
@@ -710600,7 +711327,7 @@
       "evidence": [
         "stdlib matrix: JSON.serializePretty"
       ],
-      "notes": "Pretty output for supported values."
+      "notes": "Pretty output for supported Apex DTO, SObject, collection, and primitive values; full Salesforce generator edge parity is not modeled."
     },
     {
       "id": "JSON.serializePretty(Object,Boolean)",
@@ -710629,7 +711356,7 @@
       "evidence": [
         "stdlib matrix: JSON.serializePretty"
       ],
-      "notes": "Pretty output for supported values."
+      "notes": "Pretty output for supported Apex DTO, SObject, collection, and primitive values; full Salesforce generator edge parity is not modeled."
     },
     {
       "id": "JSONException",
@@ -719913,7 +720640,7 @@
       "evidence": [
         "stdlib matrix: Matcher.find"
       ],
-      "notes": "Go regexp-backed matching."
+      "notes": "Go regexp-backed Java subset with local match state; Java-only matcher and regex features remain fenced."
     },
     {
       "id": "Matcher.find(Integer)",
@@ -719931,7 +720658,7 @@
       "evidence": [
         "stdlib matrix: Matcher.find"
       ],
-      "notes": "Go regexp-backed matching."
+      "notes": "Go regexp-backed Java subset with local match state; Java-only matcher and regex features remain fenced."
     },
     {
       "id": "Matcher.group()",
@@ -719946,7 +720673,7 @@
       "evidence": [
         "stdlib matrix: Matcher.group"
       ],
-      "notes": "Latest matched group only."
+      "notes": "Returns local whole-match and capture groups after find/matches over the supported regex subset; Java-only matcher features remain fenced."
     },
     {
       "id": "Matcher.group(Integer)",
@@ -719964,7 +720691,7 @@
       "evidence": [
         "stdlib matrix: Matcher.group"
       ],
-      "notes": "Latest matched group only."
+      "notes": "Returns local whole-match and capture groups after find/matches over the supported regex subset; Java-only matcher features remain fenced."
     },
     {
       "id": "Matcher.groupCount()",
@@ -720039,7 +720766,7 @@
       "evidence": [
         "stdlib matrix: Matcher.matches"
       ],
-      "notes": "Go regexp-backed matching."
+      "notes": "Whole-string matching over the local Go regexp-backed Java subset; Java-only regex features remain fenced."
     },
     {
       "id": "Matcher.pattern()",
@@ -725991,7 +726718,7 @@
       "evidence": [
         "stdlib matrix: Messaging.SingleEmailMessage"
       ],
-      "notes": "Common setters only; no delivery transport."
+      "notes": "Common DTO setters/getters and local file attachments are modeled; no delivery transport or Salesforce content attachment service."
     },
     {
       "id": "Messaging.SingleEmailMessage.\u003cinit\u003e()",
@@ -726005,7 +726732,7 @@
       "evidence": [
         "stdlib matrix: Messaging.SingleEmailMessage"
       ],
-      "notes": "Common setters only; no delivery transport."
+      "notes": "Common DTO setters/getters and local file attachments are modeled; no delivery transport or Salesforce content attachment service."
     },
     {
       "id": "Messaging.SingleEmailMessage.bccaddresses()",
@@ -727336,7 +728063,7 @@
       "evidence": [
         "stdlib matrix: Messaging.sendEmail"
       ],
-      "notes": "Returns local SendEmailResult and increments email limits."
+      "notes": "Returns local SendEmailResult values, validates supported DTOs, and increments email limits; no delivery transport or send-options overloads."
     },
     {
       "id": "Messaging.sendEmail(List\u003cMessaging.Email\u003e,Boolean)",
@@ -727356,7 +728083,7 @@
       "evidence": [
         "stdlib matrix: Messaging.sendEmail"
       ],
-      "notes": "Returns local SendEmailResult and increments email limits."
+      "notes": "Returns local SendEmailResult values, validates supported DTOs, and increments email limits; no delivery transport or send-options overloads."
     },
     {
       "id": "Messaging.sendEmailMessage(List\u003cId\u003e)",
@@ -744142,7 +744869,7 @@
       "evidence": [
         "stdlib matrix: PageReference"
       ],
-      "notes": "Constructor, URL, redirect, parameters, headers, and string conversion basics."
+      "notes": "Constructor, URL, redirect, mutable parameters, headers, and current-page state; getContent, PDF, and full rendering remain outside the local model."
     },
     {
       "id": "PageReference.\u003cinit\u003e(SObject)",
@@ -744159,7 +744886,7 @@
       "evidence": [
         "stdlib matrix: PageReference"
       ],
-      "notes": "Constructor, URL, redirect, parameters, headers, and string conversion basics."
+      "notes": "Constructor, URL, redirect, mutable parameters, headers, and current-page state; getContent, PDF, and full rendering remain outside the local model."
     },
     {
       "id": "PageReference.\u003cinit\u003e(SObject)",
@@ -744176,7 +744903,7 @@
       "evidence": [
         "stdlib matrix: PageReference"
       ],
-      "notes": "Constructor, URL, redirect, parameters, headers, and string conversion basics."
+      "notes": "Constructor, URL, redirect, mutable parameters, headers, and current-page state; getContent, PDF, and full rendering remain outside the local model."
     },
     {
       "id": "PageReference.\u003cinit\u003e(String)",
@@ -744193,7 +744920,7 @@
       "evidence": [
         "stdlib matrix: PageReference"
       ],
-      "notes": "Constructor, URL, redirect, parameters, headers, and string conversion basics."
+      "notes": "Constructor, URL, redirect, mutable parameters, headers, and current-page state; getContent, PDF, and full rendering remain outside the local model."
     },
     {
       "id": "PageReference.\u003cinit\u003e(String)",
@@ -744210,7 +744937,7 @@
       "evidence": [
         "stdlib matrix: PageReference"
       ],
-      "notes": "Constructor, URL, redirect, parameters, headers, and string conversion basics."
+      "notes": "Constructor, URL, redirect, mutable parameters, headers, and current-page state; getContent, PDF, and full rendering remain outside the local model."
     },
     {
       "id": "PageReference.equals(Object)",
@@ -744719,7 +745446,7 @@
       "evidence": [
         "stdlib matrix: Pattern.compile"
       ],
-      "notes": "Go regexp syntax."
+      "notes": "Compiles the local Go regexp-backed Java subset with common flags and quote escapes; Java-only regex classes and flags remain fenced."
     },
     {
       "id": "Pattern.compile(String,Integer)",
@@ -744739,7 +745466,7 @@
       "evidence": [
         "stdlib matrix: Pattern.compile"
       ],
-      "notes": "Go regexp syntax."
+      "notes": "Compiles the local Go regexp-backed Java subset with common flags and quote escapes; Java-only regex classes and flags remain fenced."
     },
     {
       "id": "Pattern.matcher(String)",
@@ -744774,7 +745501,7 @@
       "evidence": [
         "stdlib matrix: Pattern.matches"
       ],
-      "notes": "Whole-string Go regexp match."
+      "notes": "Whole-string matching over the local Go regexp-backed Java subset; Java-only regex features remain fenced."
     },
     {
       "id": "Pattern.pattern()",
@@ -754424,15 +755151,14 @@
       "parameters": [
         "QuickAction.QuickActionRequest"
       ],
-      "status": "unsupported",
-      "mode": "local-contract",
+      "status": "implemented",
+      "mode": "compile-shape",
       "owner": "vm-stdlib",
-      "unsupportedReason": "QuickAction metadata/action service execution is not modeled by the local Apex runtime.",
-      "failureShape": "stable unsupported diagnostic",
+      "failureShape": "exception type/message parity, including null and bounds errors",
       "evidence": [
         "stdlib matrix: QuickAction.performQuickAction"
       ],
-      "notes": "QuickAction metadata/action service execution is not modeled by the local Apex runtime."
+      "notes": "Returns deterministic local QuickActionResult DTOs for supported request shapes; no live UI action service execution."
     },
     {
       "id": "QuickAction.performQuickAction(QuickAction.QuickActionRequest,Boolean)",
@@ -754445,15 +755171,14 @@
         "QuickAction.QuickActionRequest",
         "Boolean"
       ],
-      "status": "unsupported",
-      "mode": "local-contract",
+      "status": "implemented",
+      "mode": "compile-shape",
       "owner": "vm-stdlib",
-      "unsupportedReason": "QuickAction metadata/action service execution is not modeled by the local Apex runtime.",
-      "failureShape": "stable unsupported diagnostic",
+      "failureShape": "exception type/message parity, including null and bounds errors",
       "evidence": [
         "stdlib matrix: QuickAction.performQuickAction"
       ],
-      "notes": "QuickAction metadata/action service execution is not modeled by the local Apex runtime."
+      "notes": "Returns deterministic local QuickActionResult DTOs for supported request shapes; no live UI action service execution."
     },
     {
       "id": "QuickAction.performQuickActions(List\u003cQuickAction.QuickActionRequest\u003e)",
@@ -755336,15 +756061,14 @@
       "kind": "method",
       "static": true,
       "returnType": "Request",
-      "status": "unsupported",
-      "mode": "local-contract",
+      "status": "implemented",
+      "mode": "compile-shape",
       "owner": "vm-stdlib",
-      "unsupportedReason": "Request context depends on a live platform request and is not fabricated for local Apex tests.",
-      "failureShape": "stable unsupported diagnostic",
+      "failureShape": "exception type/message parity, including null and bounds errors",
       "evidence": [
         "stdlib matrix: Request.getCurrent()"
       ],
-      "notes": "Request context depends on a live platform request and is not fabricated for local Apex tests."
+      "notes": "Returns deterministic local request context values for local Apex execution."
     },
     {
       "id": "Request.getQuiddity()",
@@ -755352,15 +756076,14 @@
       "member": "getQuiddity",
       "kind": "method",
       "returnType": "Quiddity",
-      "status": "unsupported",
-      "mode": "local-contract",
+      "status": "implemented",
+      "mode": "compile-shape",
       "owner": "vm-stdlib",
-      "unsupportedReason": "Request context depends on a live platform request and is not fabricated for local Apex tests.",
-      "failureShape": "stable unsupported diagnostic",
+      "failureShape": "exception type/message parity, including null and bounds errors",
       "evidence": [
         "stdlib matrix: Request.getQuiddity()"
       ],
-      "notes": "Request context depends on a live platform request and is not fabricated for local Apex tests."
+      "notes": "Returns deterministic local request context values for local Apex execution."
     },
     {
       "id": "Request.getRequestId()",
@@ -755368,15 +756091,14 @@
       "member": "getRequestId",
       "kind": "method",
       "returnType": "String",
-      "status": "unsupported",
-      "mode": "local-contract",
+      "status": "implemented",
+      "mode": "compile-shape",
       "owner": "vm-stdlib",
-      "unsupportedReason": "Request context depends on a live platform request and is not fabricated for local Apex tests.",
-      "failureShape": "stable unsupported diagnostic",
+      "failureShape": "exception type/message parity, including null and bounds errors",
       "evidence": [
         "stdlib matrix: Request.getRequestId()"
       ],
-      "notes": "Request context depends on a live platform request and is not fabricated for local Apex tests."
+      "notes": "Returns deterministic local request context values for local Apex execution."
     },
     {
       "id": "RequestImpl",
@@ -755417,15 +756139,14 @@
       "kind": "method",
       "static": true,
       "returnType": "Request",
-      "status": "unsupported",
-      "mode": "local-contract",
+      "status": "implemented",
+      "mode": "compile-shape",
       "owner": "vm-stdlib",
-      "unsupportedReason": "Request context depends on a live platform request and is not fabricated for local Apex tests.",
-      "failureShape": "stable unsupported diagnostic",
+      "failureShape": "exception type/message parity, including null and bounds errors",
       "evidence": [
         "stdlib matrix: RequestImpl.getCurrent()"
       ],
-      "notes": "Request context depends on a live platform request and is not fabricated for local Apex tests."
+      "notes": "Returns deterministic local request context values for local Apex execution."
     },
     {
       "id": "RequiredFeatureMissingException",
@@ -766932,15 +767653,14 @@
       "member": "organizationId",
       "kind": "method",
       "returnType": "Id",
-      "status": "unsupported",
-      "mode": "local-contract",
+      "status": "implemented",
+      "mode": "compile-shape",
       "owner": "vm-stdlib",
-      "unsupportedReason": "Sandbox copy context is supplied by Salesforce sandbox lifecycle services and is not available locally.",
-      "failureShape": "stable unsupported diagnostic",
+      "failureShape": "exception type/message parity, including null and bounds errors",
       "evidence": [
         "stdlib matrix: SandboxContext.organizationId()"
       ],
-      "notes": "Sandbox copy context is supplied by Salesforce sandbox lifecycle services and is not available locally."
+      "notes": "Invokes the local test harness implementation; no live Salesforce service is contacted."
     },
     {
       "id": "SandboxContext.sandboxId()",
@@ -766948,15 +767668,14 @@
       "member": "sandboxId",
       "kind": "method",
       "returnType": "Id",
-      "status": "unsupported",
-      "mode": "local-contract",
+      "status": "implemented",
+      "mode": "compile-shape",
       "owner": "vm-stdlib",
-      "unsupportedReason": "Sandbox copy context is supplied by Salesforce sandbox lifecycle services and is not available locally.",
-      "failureShape": "stable unsupported diagnostic",
+      "failureShape": "exception type/message parity, including null and bounds errors",
       "evidence": [
         "stdlib matrix: SandboxContext.sandboxId()"
       ],
-      "notes": "Sandbox copy context is supplied by Salesforce sandbox lifecycle services and is not available locally."
+      "notes": "Invokes the local test harness implementation; no live Salesforce service is contacted."
     },
     {
       "id": "SandboxContext.sandboxName()",
@@ -766964,15 +767683,14 @@
       "member": "sandboxName",
       "kind": "method",
       "returnType": "String",
-      "status": "unsupported",
-      "mode": "local-contract",
+      "status": "implemented",
+      "mode": "compile-shape",
       "owner": "vm-stdlib",
-      "unsupportedReason": "Sandbox copy context is supplied by Salesforce sandbox lifecycle services and is not available locally.",
-      "failureShape": "stable unsupported diagnostic",
+      "failureShape": "exception type/message parity, including null and bounds errors",
       "evidence": [
         "stdlib matrix: SandboxContext.sandboxName()"
       ],
-      "notes": "Sandbox copy context is supplied by Salesforce sandbox lifecycle services and is not available locally."
+      "notes": "Invokes the local test harness implementation; no live Salesforce service is contacted."
     },
     {
       "id": "SandboxPostCopy",
@@ -767120,15 +767838,14 @@
       "member": "getTriggerId",
       "kind": "method",
       "returnType": "Id",
-      "status": "unsupported",
-      "mode": "local-contract",
+      "status": "implemented",
+      "mode": "compile-shape",
       "owner": "vm-stdlib",
-      "unsupportedReason": "Scheduled trigger IDs come from Salesforce scheduled job records and are not fabricated locally.",
-      "failureShape": "stable unsupported diagnostic",
+      "failureShape": "exception type/message parity, including null and bounds errors",
       "evidence": [
         "stdlib matrix: SchedulableContext.getTriggerId()"
       ],
-      "notes": "Scheduled trigger IDs come from Salesforce scheduled job records and are not fabricated locally."
+      "notes": "Queues and drains local Scheduled Apex jobs during Test.stopTest with deterministic CronTrigger IDs."
     },
     {
       "id": "SchedulableContextImpl",
@@ -934923,7 +935640,7 @@
       "evidence": [
         "stdlib matrix: String.split"
       ],
-      "notes": "Literal separator, not full Java regex split."
+      "notes": "Uses local Java-regex-like split for the supported Go regexp subset, including limits and \\Q...\\E quote escapes; empty-match regexes and Java-only features remain fenced."
     },
     {
       "id": "String.split(String,Integer)",
@@ -934953,7 +935670,7 @@
       "evidence": [
         "stdlib matrix: String.split"
       ],
-      "notes": "Literal separator, not full Java regex split."
+      "notes": "Uses local Java-regex-like split for the supported Go regexp subset, including limits and \\Q...\\E quote escapes; empty-match regexes and Java-only features remain fenced."
     },
     {
       "id": "String.splitByCharacterType()",
@@ -937950,15 +938667,14 @@
       "kind": "method",
       "static": true,
       "returnType": "void",
-      "status": "unsupported",
-      "mode": "local-contract",
+      "status": "implemented",
+      "mode": "compile-shape",
       "owner": "test-runtime",
-      "unsupportedReason": "Change Data Capture test bus is not modeled by the local Apex runtime.",
-      "failureShape": "stable unsupported diagnostic",
+      "failureShape": "exception type/message parity, including null and bounds errors",
       "evidence": [
         "stdlib matrix: Test.enableChangeDataCapture()"
       ],
-      "notes": "Change Data Capture test bus is not modeled by the local Apex runtime."
+      "notes": "Invokes the local test harness implementation; no live Salesforce service is contacted."
     },
     {
       "id": "Test.enqueueBatchJobs(Integer)",
@@ -937983,15 +938699,14 @@
       "kind": "method",
       "static": true,
       "returnType": "eventbus.TestBroker",
-      "status": "unsupported",
-      "mode": "local-contract",
+      "status": "implemented",
+      "mode": "compile-shape",
       "owner": "test-runtime",
-      "unsupportedReason": "Platform event test bus service is not modeled by the local Apex runtime.",
-      "failureShape": "stable unsupported diagnostic",
+      "failureShape": "exception type/message parity, including null and bounds errors",
       "evidence": [
         "stdlib matrix: Test.getEventBus()"
       ],
-      "notes": "Platform event test bus service is not modeled by the local Apex runtime."
+      "notes": "Returns a local event-bus test broker that delivers queued platform-event triggers; no live Salesforce event-bus service is contacted."
     },
     {
       "id": "Test.getExternalService()",
@@ -938000,15 +938715,14 @@
       "kind": "method",
       "static": true,
       "returnType": "ExternalServiceTest",
-      "status": "unsupported",
-      "mode": "local-contract",
+      "status": "implemented",
+      "mode": "compile-shape",
       "owner": "test-runtime",
-      "unsupportedReason": "External service test harness is not modeled by the local Apex runtime.",
-      "failureShape": "stable unsupported diagnostic",
+      "failureShape": "exception type/message parity, including null and bounds errors",
       "evidence": [
         "stdlib matrix: Test.getExternalService()"
       ],
-      "notes": "External service test harness is not modeled by the local Apex runtime."
+      "notes": "Returns a deterministic local external-service harness and fences live service execution."
     },
     {
       "id": "Test.getFlexQueueOrder()",
@@ -938122,7 +938836,7 @@
       "evidence": [
         "stdlib matrix: Test.loadData"
       ],
-      "notes": "Loads CSV static-resource content into local org storage through DML."
+      "notes": "Loads CSV static-resource content with Go CSV parsing, typed field coercion, DML routing, missing-resource errors, and bad-header diagnostics; full Salesforce fixture semantics are not modeled."
     },
     {
       "id": "Test.newSendEmailQuickActionDefaults(Id,Id)",
@@ -938289,7 +939003,7 @@
       "evidence": [
         "stdlib matrix: Test.setMock"
       ],
-      "notes": "HttpCalloutMock support for local tests."
+      "notes": "HttpCalloutMock and WebServiceMock routing for local tests; live transport is not executed."
     },
     {
       "id": "Test.setReadOnlyApplicationMode(Boolean)",
@@ -938321,7 +939035,7 @@
       "evidence": [
         "stdlib matrix: Test.startTest"
       ],
-      "notes": "Governor-window reset/restore for supported counters."
+      "notes": "Resets the active governor window for supported local counters; unmodeled service counters remain local boundaries."
     },
     {
       "id": "Test.stopTest()",
@@ -938337,7 +939051,7 @@
       "evidence": [
         "stdlib matrix: Test.stopTest"
       ],
-      "notes": "Drains supported async work."
+      "notes": "Restores outer governor counters and drains supported async work; unmodeled async/service work remains outside the local model."
     },
     {
       "id": "Test.testInstall(InstallHandler,Version)",
@@ -940263,7 +940977,7 @@
       "evidence": [
         "stdlib matrix: Type.newInstance"
       ],
-      "notes": "Constructs local object values without constructor dispatch parity."
+      "notes": "Constructs local classes through zero-argument constructor dispatch and rejects uninstantiable built-ins."
     },
     {
       "id": "Type.toString()",
@@ -940522,15 +941236,14 @@
       "kind": "method",
       "static": true,
       "returnType": "UIRequest",
-      "status": "unsupported",
-      "mode": "local-contract",
+      "status": "implemented",
+      "mode": "compile-shape",
       "owner": "vm-stdlib",
-      "unsupportedReason": "UI request context is not available in local Apex execution.",
-      "failureShape": "stable unsupported diagnostic",
+      "failureShape": "exception type/message parity, including null and bounds errors",
       "evidence": [
         "stdlib matrix: UIRequest.getCurrent()"
       ],
-      "notes": "UI request context is not available in local Apex execution."
+      "notes": "Returns deterministic local request context values for local Apex execution."
     },
     {
       "id": "UIRequest.getRequestHeader(String)",
@@ -958599,11 +959312,12 @@
         "commercepayments.ClientRequestContext",
         "Map\u003cString,Object\u003e"
       ],
-      "status": "implemented",
-      "mode": "compile-shape",
+      "status": "unsupported",
+      "mode": "local-contract",
       "owner": "vm-stdlib",
-      "failureShape": "exception type/message parity, including null and bounds errors",
-      "notes": "commerce sample or callback extension point returns deterministic local defaults without invoking live Commerce services"
+      "unsupportedReason": "generated platform method has shape only; local runtime should reject it unless implemented or allowlisted as passive DTO behavior",
+      "failureShape": "stable unsupported diagnostic",
+      "notes": "generated platform method has shape only; local runtime should reject it unless implemented or allowlisted as passive DTO behavior"
     },
     {
       "id": "commercepayments.CustomMetadataTypeInfo",
