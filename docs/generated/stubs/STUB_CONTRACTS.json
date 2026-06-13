@@ -682354,7 +682354,7 @@
       "evidence": [
         "stdlib matrix: Crypto.generateDigest"
       ],
-      "notes": "MD5, SHA-1/SHA1, SHA-256/SHA256, SHA-384/SHA384, SHA-512/SHA512, and SHA3-256/384/512 are modeled; unsupported digest names raise local SecurityException."
+      "notes": "MD5, SHA-1/SHA1, SHA-256/SHA256, SHA-384/SHA384, SHA-512/SHA512, and SHA3-256/384/512 digests are fixture-pinned, with Salesforce-shaped SecurityException diagnostics for unknown names."
     },
     {
       "id": "Crypto.generateMac(String,Blob,Blob)",
@@ -700211,7 +700211,7 @@
       "evidence": [
         "stdlib matrix: Decimal.round"
       ],
-      "notes": "Uses deterministic local HALF_UP tie behavior for finite local Decimal values; full Salesforce Decimal precision is not modeled."
+      "notes": "Oracle-pinned finite Decimal rounding uses Salesforce default HALF_EVEN ties and explicit RoundingMode behavior."
     },
     {
       "id": "Decimal.round(RoundingMode)",
@@ -700235,7 +700235,7 @@
       "evidence": [
         "stdlib matrix: Decimal.round"
       ],
-      "notes": "Uses deterministic local HALF_UP tie behavior for finite local Decimal values; full Salesforce Decimal precision is not modeled."
+      "notes": "Oracle-pinned finite Decimal rounding uses Salesforce default HALF_EVEN ties and explicit RoundingMode behavior."
     },
     {
       "id": "Decimal.scale()",
@@ -700277,7 +700277,7 @@
       "evidence": [
         "stdlib matrix: Decimal.setScale"
       ],
-      "notes": "Models finite local Decimal values, negative scale, and common RoundingMode ties up to the local scale fence; full Salesforce Decimal precision is not modeled."
+      "notes": "Oracle-pinned finite Decimal scaling covers positive and negative scales, RoundingMode ties, UNNECESSARY MathException, and Salesforce scale bounds."
     },
     {
       "id": "Decimal.setScale(Integer,RoundingMode)",
@@ -700302,7 +700302,7 @@
       "evidence": [
         "stdlib matrix: Decimal.setScale"
       ],
-      "notes": "Models finite local Decimal values, negative scale, and common RoundingMode ties up to the local scale fence; full Salesforce Decimal precision is not modeled."
+      "notes": "Oracle-pinned finite Decimal scaling covers positive and negative scales, RoundingMode ties, UNNECESSARY MathException, and Salesforce scale bounds."
     },
     {
       "id": "Decimal.stripTrailingZeros()",
@@ -702579,7 +702579,7 @@
       "evidence": [
         "stdlib matrix: EncodingUtil.urlDecode"
       ],
-      "notes": "Models URL form decoding for UTF-8, US-ASCII, and ISO-8859-1 aliases; broader Salesforce charset replacement behavior is not modeled."
+      "notes": "Oracle-pinned URL form decoding covers UTF-8, US-ASCII replacement, ISO-8859-1 aliases, and UTF-16 mixed escaped/plain input."
     },
     {
       "id": "EncodingUtil.urlEncode(String,String)",
@@ -702601,7 +702601,7 @@
       "evidence": [
         "stdlib matrix: EncodingUtil.urlEncode"
       ],
-      "notes": "Models URL form encoding for UTF-8, US-ASCII, and ISO-8859-1 aliases with strict local charset checks; broader Salesforce charset replacement behavior is not modeled."
+      "notes": "Oracle-pinned URL form encoding covers UTF-8, US-ASCII replacement, ISO-8859-1 aliases, and UTF-16 escaped output."
     },
     {
       "id": "EnhancedChannel.EinsteinIntelligenceSignals",
@@ -706706,7 +706706,7 @@
       "evidence": [
         "stdlib matrix: HttpRequest"
       ],
-      "notes": "Endpoint, method, headers, timeout, body, and blob body accessors."
+      "notes": "Endpoint, method, headers, timeout, body, and blob body accessors are local-fixture pinned; client certificates and live transport remain outside local support."
     },
     {
       "id": "HttpRequest.\u003cinit\u003e()",
@@ -706720,7 +706720,7 @@
       "evidence": [
         "stdlib matrix: HttpRequest"
       ],
-      "notes": "Endpoint, method, headers, timeout, body, and blob body accessors."
+      "notes": "Endpoint, method, headers, timeout, body, and blob body accessors are local-fixture pinned; client certificates and live transport remain outside local support."
     },
     {
       "id": "HttpRequest.\u003cinit\u003e()",
@@ -706734,7 +706734,7 @@
       "evidence": [
         "stdlib matrix: HttpRequest"
       ],
-      "notes": "Endpoint, method, headers, timeout, body, and blob body accessors."
+      "notes": "Endpoint, method, headers, timeout, body, and blob body accessors are local-fixture pinned; client certificates and live transport remain outside local support."
     },
     {
       "id": "HttpRequest.equals(Object)",
@@ -707043,7 +707043,7 @@
       "evidence": [
         "stdlib matrix: HttpResponse"
       ],
-      "notes": "Status, status code, headers, body, and blob body accessors."
+      "notes": "Status, status code, headers, body, and blob body accessors are local-fixture pinned; live transport response behavior remains outside local support."
     },
     {
       "id": "HttpResponse.\u003cinit\u003e()",
@@ -707057,7 +707057,7 @@
       "evidence": [
         "stdlib matrix: HttpResponse"
       ],
-      "notes": "Status, status code, headers, body, and blob body accessors."
+      "notes": "Status, status code, headers, body, and blob body accessors are local-fixture pinned; live transport response behavior remains outside local support."
     },
     {
       "id": "HttpResponse.equals(Object)",
@@ -711185,7 +711185,7 @@
       "evidence": [
         "stdlib matrix: JSON.deserialize"
       ],
-      "notes": "SObject, class, inner DTO, enum, collection, primitive, and string-key map shapes for supported targets; unsupported map key targets remain fenced."
+      "notes": "Oracle-pinned DTO, SObject, primitive, collection, Object, string-key, and scalar-key map paths preserve duplicate-key last-value behavior and field order."
     },
     {
       "id": "JSON.deserializeStrict(String,Type)",
@@ -711214,7 +711214,7 @@
       "evidence": [
         "stdlib matrix: JSON.deserializeStrict"
       ],
-      "notes": "Rejects unknown fields for supported schema/class targets, including nested local DTO fields; unsupported target coercions remain outside the local model."
+      "notes": "Oracle-pinned strict DTO and SObject paths accept known fields, reject unknown fields with Salesforce-shaped diagnostics, and keep the last duplicate SObject field value."
     },
     {
       "id": "JSON.deserializeUntyped(String)",
@@ -711242,7 +711242,7 @@
       "evidence": [
         "stdlib matrix: JSON.deserializeUntyped"
       ],
-      "notes": "Maps JSON into local primitive/list/map values with deterministic Apex-shaped containers; full Salesforce parser edge parity is not modeled."
+      "notes": "Oracle-pinned untyped primitive, list, and map containers preserve order, collapse duplicate keys to the last value, and throw Salesforce-shaped oversized integer errors."
     },
     {
       "id": "JSON.serialize(Object)",
@@ -711270,7 +711270,7 @@
       "evidence": [
         "stdlib matrix: JSON.serialize"
       ],
-      "notes": "Serializes supported Apex DTO, enum, SObject, collection, primitive, and suppressApexObjectNulls values; full Salesforce generator edge parity is not modeled."
+      "notes": "Oracle-pinned serialization covers DTO, SObject, collection, map, primitive, enum, Object, and suppressApexObjectNulls paths with deterministic field order."
     },
     {
       "id": "JSON.serialize(Object,Boolean)",
@@ -711299,7 +711299,7 @@
       "evidence": [
         "stdlib matrix: JSON.serialize"
       ],
-      "notes": "Serializes supported Apex DTO, enum, SObject, collection, primitive, and suppressApexObjectNulls values; full Salesforce generator edge parity is not modeled."
+      "notes": "Oracle-pinned serialization covers DTO, SObject, collection, map, primitive, enum, Object, and suppressApexObjectNulls paths with deterministic field order."
     },
     {
       "id": "JSON.serializePretty(Object)",
@@ -711327,7 +711327,7 @@
       "evidence": [
         "stdlib matrix: JSON.serializePretty"
       ],
-      "notes": "Pretty output for supported Apex DTO, SObject, collection, and primitive values; full Salesforce generator edge parity is not modeled."
+      "notes": "Oracle-pinned pretty serialization covers DTO, SObject, collection, map, primitive, and Object paths with Salesforce-style spacing."
     },
     {
       "id": "JSON.serializePretty(Object,Boolean)",
@@ -711356,7 +711356,7 @@
       "evidence": [
         "stdlib matrix: JSON.serializePretty"
       ],
-      "notes": "Pretty output for supported Apex DTO, SObject, collection, and primitive values; full Salesforce generator edge parity is not modeled."
+      "notes": "Oracle-pinned pretty serialization covers DTO, SObject, collection, map, primitive, and Object paths with Salesforce-style spacing."
     },
     {
       "id": "JSONException",
@@ -720640,7 +720640,7 @@
       "evidence": [
         "stdlib matrix: Matcher.find"
       ],
-      "notes": "Go regexp-backed Java subset with local match state; Java-only matcher and regex features remain fenced."
+      "notes": "Oracle- and fixture-pinned regexp2-backed Java regex matching covers lookaround, named groups/backrefs, atomic groups, possessive quantifiers, \\G, \\R, \\h/\\v, (?U), Java Unicode aliases, UAX #29 \\X and \\b{g}, nested class algebra, and Apex UTF-16 code-unit match indexes."
     },
     {
       "id": "Matcher.find(Integer)",
@@ -720658,7 +720658,7 @@
       "evidence": [
         "stdlib matrix: Matcher.find"
       ],
-      "notes": "Go regexp-backed Java subset with local match state; Java-only matcher and regex features remain fenced."
+      "notes": "Oracle- and fixture-pinned regexp2-backed Java regex matching covers lookaround, named groups/backrefs, atomic groups, possessive quantifiers, \\G, \\R, \\h/\\v, (?U), Java Unicode aliases, UAX #29 \\X and \\b{g}, nested class algebra, and Apex UTF-16 code-unit match indexes."
     },
     {
       "id": "Matcher.group()",
@@ -720673,7 +720673,7 @@
       "evidence": [
         "stdlib matrix: Matcher.group"
       ],
-      "notes": "Returns local whole-match and capture groups after find/matches over the supported regex subset; Java-only matcher features remain fenced."
+      "notes": "Returns fixture-pinned whole-match and capture groups, including unmatched optional groups, over the supported Java regex path with Apex UTF-16 code-unit group bounds."
     },
     {
       "id": "Matcher.group(Integer)",
@@ -720691,7 +720691,7 @@
       "evidence": [
         "stdlib matrix: Matcher.group"
       ],
-      "notes": "Returns local whole-match and capture groups after find/matches over the supported regex subset; Java-only matcher features remain fenced."
+      "notes": "Returns fixture-pinned whole-match and capture groups, including unmatched optional groups, over the supported Java regex path with Apex UTF-16 code-unit group bounds."
     },
     {
       "id": "Matcher.groupCount()",
@@ -720766,7 +720766,7 @@
       "evidence": [
         "stdlib matrix: Matcher.matches"
       ],
-      "notes": "Whole-string matching over the local Go regexp-backed Java subset; Java-only regex features remain fenced."
+      "notes": "Whole-region matching over the supported regexp2-backed Java regex path."
     },
     {
       "id": "Matcher.pattern()",
@@ -745446,7 +745446,7 @@
       "evidence": [
         "stdlib matrix: Pattern.compile"
       ],
-      "notes": "Compiles the local Go regexp-backed Java subset with common flags and quote escapes; Java-only regex classes and flags remain fenced."
+      "notes": "Compiles the supported regexp2-backed Java regex path: common flags, quote escapes, lookaround, named groups/backrefs, atomic groups, possessive quantifiers, \\G, \\R, \\h/\\v, (?U), Java Unicode aliases, UAX #29 \\X and \\b{g}, and nested class algebra."
     },
     {
       "id": "Pattern.compile(String,Integer)",
@@ -745466,7 +745466,7 @@
       "evidence": [
         "stdlib matrix: Pattern.compile"
       ],
-      "notes": "Compiles the local Go regexp-backed Java subset with common flags and quote escapes; Java-only regex classes and flags remain fenced."
+      "notes": "Compiles the supported regexp2-backed Java regex path: common flags, quote escapes, lookaround, named groups/backrefs, atomic groups, possessive quantifiers, \\G, \\R, \\h/\\v, (?U), Java Unicode aliases, UAX #29 \\X and \\b{g}, and nested class algebra."
     },
     {
       "id": "Pattern.matcher(String)",
@@ -745501,7 +745501,7 @@
       "evidence": [
         "stdlib matrix: Pattern.matches"
       ],
-      "notes": "Whole-string matching over the local Go regexp-backed Java subset; Java-only regex features remain fenced."
+      "notes": "Whole-string matching over the supported regexp2-backed Java regex path, including UAX #29 grapheme patterns."
     },
     {
       "id": "Pattern.pattern()",
@@ -935154,7 +935154,7 @@
       "evidence": [
         "stdlib matrix: String.length"
       ],
-      "notes": "Counts runes."
+      "notes": "Counts Apex UTF-16 code units."
     },
     {
       "id": "String.mid(Integer,Integer)",
@@ -935640,7 +935640,7 @@
       "evidence": [
         "stdlib matrix: String.split"
       ],
-      "notes": "Uses local Java-regex-like split for the supported Go regexp subset, including limits and \\Q...\\E quote escapes; empty-match regexes and Java-only features remain fenced."
+      "notes": "regexp2-backed Java Pattern split covers limits, empty-pattern splits, zero-width and nullable delimiters, numeric backreference delimiters, \\Q...\\E quote escapes, UAX #29 graphemes, nested class algebra, and Apex UTF-16 code-unit boundaries."
     },
     {
       "id": "String.split(String,Integer)",
@@ -935670,7 +935670,7 @@
       "evidence": [
         "stdlib matrix: String.split"
       ],
-      "notes": "Uses local Java-regex-like split for the supported Go regexp subset, including limits and \\Q...\\E quote escapes; empty-match regexes and Java-only features remain fenced."
+      "notes": "regexp2-backed Java Pattern split covers limits, empty-pattern splits, zero-width and nullable delimiters, numeric backreference delimiters, \\Q...\\E quote escapes, UAX #29 graphemes, nested class algebra, and Apex UTF-16 code-unit boundaries."
     },
     {
       "id": "String.splitByCharacterType()",
@@ -940899,7 +940899,7 @@
       "evidence": [
         "stdlib matrix: Type.forName"
       ],
-      "notes": "Local class/type token lookup."
+      "notes": "Fixture-pinned local class/type token lookup, including common platform namespaces and selected generated platform types; full org namespace resolution remains partial."
     },
     {
       "id": "Type.forName(String,String)",
@@ -940919,7 +940919,7 @@
       "evidence": [
         "stdlib matrix: Type.forName"
       ],
-      "notes": "Local class/type token lookup."
+      "notes": "Fixture-pinned local class/type token lookup, including common platform namespaces and selected generated platform types; full org namespace resolution remains partial."
     },
     {
       "id": "Type.getName()",
