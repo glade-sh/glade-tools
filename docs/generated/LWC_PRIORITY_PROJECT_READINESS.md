@@ -1,0 +1,11 @@
+lwc corpus: repos=10 packages=15 bundles=387 meta=482 js=940 html=519 unsupportedTags=0
+- base-components-recipes: bundles=121 meta=121 js=284 html=119
+- corpus-one-pkg-develop: bundles=158 meta=253 js=484 html=273
+- corpus-two-corpusfour-develop: bundles=8 meta=8 js=8 html=7
+- corpus-two-vendnsb-prog-develop: bundles=0 meta=0 js=0 html=0
+- corpus-two-nc-develop: bundles=37 meta=37 js=46 html=30
+- corpus-two-base-develop: bundles=58 meta=58 js=113 html=87
+- corpus-two-dev-develop: bundles=5 meta=5 js=5 html=3
+- corpus-two-q-develop: bundles=0 meta=0 js=0 html=0
+- corpus-two-tpl-develop: bundles=0 meta=0 js=0 html=0
+- corpus-two-tplx-master: bundles=0 meta=0 js=0 html=0
