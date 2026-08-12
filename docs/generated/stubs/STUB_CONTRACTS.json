@@ -708079,60 +708079,6 @@
       "notes": "standard platform type is available to parser and semantic analysis"
     },
     {
-      "id": "InvalidParameterValueException.\u003cinit\u003e()",
-      "type": "InvalidParameterValueException",
-      "member": "InvalidParameterValueException",
-      "kind": "constructor",
-      "status": "passive-default",
-      "mode": "passive-dto",
-      "owner": "vm-stdlib",
-      "failureShape": "constructor exception type and message parity",
-      "notes": "shape is available; behavior is passive/default unless runtime code special-cases it"
-    },
-    {
-      "id": "InvalidParameterValueException.\u003cinit\u003e(Exception)",
-      "type": "InvalidParameterValueException",
-      "member": "InvalidParameterValueException",
-      "kind": "constructor",
-      "parameters": [
-        "Exception"
-      ],
-      "status": "passive-default",
-      "mode": "passive-dto",
-      "owner": "vm-stdlib",
-      "failureShape": "constructor exception type and message parity",
-      "notes": "shape is available; behavior is passive/default unless runtime code special-cases it"
-    },
-    {
-      "id": "InvalidParameterValueException.\u003cinit\u003e(String)",
-      "type": "InvalidParameterValueException",
-      "member": "InvalidParameterValueException",
-      "kind": "constructor",
-      "parameters": [
-        "String"
-      ],
-      "status": "passive-default",
-      "mode": "passive-dto",
-      "owner": "vm-stdlib",
-      "failureShape": "constructor exception type and message parity",
-      "notes": "shape is available; behavior is passive/default unless runtime code special-cases it"
-    },
-    {
-      "id": "InvalidParameterValueException.\u003cinit\u003e(String,String)",
-      "type": "InvalidParameterValueException",
-      "member": "InvalidParameterValueException",
-      "kind": "constructor",
-      "parameters": [
-        "String",
-        "String"
-      ],
-      "status": "passive-default",
-      "mode": "passive-dto",
-      "owner": "vm-stdlib",
-      "failureShape": "constructor exception type and message parity",
-      "notes": "shape is available; behavior is passive/default unless runtime code special-cases it"
-    },
-    {
       "id": "InvalidParameterValueException.equals(Object)",
       "type": "InvalidParameterValueException",
       "member": "equals",
@@ -729354,7 +729300,7 @@
       "type": "Metadata.DeployMessage",
       "member": "problemType",
       "kind": "property",
-      "returnType": "String",
+      "returnType": "Metadata.DeployProblemType",
       "status": "passive-default",
       "mode": "passive-dto",
       "owner": "vm-stdlib",
@@ -742682,49 +742628,6 @@
       "notes": "shape is available; behavior is passive/default unless runtime code special-cases it"
     },
     {
-      "id": "NoAccessException.\u003cinit\u003e(Exception)",
-      "type": "NoAccessException",
-      "member": "NoAccessException",
-      "kind": "constructor",
-      "parameters": [
-        "Exception"
-      ],
-      "status": "passive-default",
-      "mode": "passive-dto",
-      "owner": "vm-stdlib",
-      "failureShape": "constructor exception type and message parity",
-      "notes": "shape is available; behavior is passive/default unless runtime code special-cases it"
-    },
-    {
-      "id": "NoAccessException.\u003cinit\u003e(String)",
-      "type": "NoAccessException",
-      "member": "NoAccessException",
-      "kind": "constructor",
-      "parameters": [
-        "String"
-      ],
-      "status": "passive-default",
-      "mode": "passive-dto",
-      "owner": "vm-stdlib",
-      "failureShape": "constructor exception type and message parity",
-      "notes": "shape is available; behavior is passive/default unless runtime code special-cases it"
-    },
-    {
-      "id": "NoAccessException.\u003cinit\u003e(String,Exception)",
-      "type": "NoAccessException",
-      "member": "NoAccessException",
-      "kind": "constructor",
-      "parameters": [
-        "String",
-        "Exception"
-      ],
-      "status": "passive-default",
-      "mode": "passive-dto",
-      "owner": "vm-stdlib",
-      "failureShape": "constructor exception type and message parity",
-      "notes": "shape is available; behavior is passive/default unless runtime code special-cases it"
-    },
-    {
       "id": "NoAccessException.equals(Object)",
       "type": "NoAccessException",
       "member": "equals",
@@ -742881,49 +742784,6 @@
       "type": "NoDataFoundException",
       "member": "NoDataFoundException",
       "kind": "constructor",
-      "status": "passive-default",
-      "mode": "passive-dto",
-      "owner": "vm-stdlib",
-      "failureShape": "constructor exception type and message parity",
-      "notes": "shape is available; behavior is passive/default unless runtime code special-cases it"
-    },
-    {
-      "id": "NoDataFoundException.\u003cinit\u003e(Exception)",
-      "type": "NoDataFoundException",
-      "member": "NoDataFoundException",
-      "kind": "constructor",
-      "parameters": [
-        "Exception"
-      ],
-      "status": "passive-default",
-      "mode": "passive-dto",
-      "owner": "vm-stdlib",
-      "failureShape": "constructor exception type and message parity",
-      "notes": "shape is available; behavior is passive/default unless runtime code special-cases it"
-    },
-    {
-      "id": "NoDataFoundException.\u003cinit\u003e(String)",
-      "type": "NoDataFoundException",
-      "member": "NoDataFoundException",
-      "kind": "constructor",
-      "parameters": [
-        "String"
-      ],
-      "status": "passive-default",
-      "mode": "passive-dto",
-      "owner": "vm-stdlib",
-      "failureShape": "constructor exception type and message parity",
-      "notes": "shape is available; behavior is passive/default unless runtime code special-cases it"
-    },
-    {
-      "id": "NoDataFoundException.\u003cinit\u003e(String,Exception)",
-      "type": "NoDataFoundException",
-      "member": "NoDataFoundException",
-      "kind": "constructor",
-      "parameters": [
-        "String",
-        "Exception"
-      ],
       "status": "passive-default",
       "mode": "passive-dto",
       "owner": "vm-stdlib",
@@ -743302,49 +743162,6 @@
       "type": "NullPointerException",
       "member": "NullPointerException",
       "kind": "constructor",
-      "status": "passive-default",
-      "mode": "passive-dto",
-      "owner": "vm-stdlib",
-      "failureShape": "constructor exception type and message parity",
-      "notes": "shape is available; behavior is passive/default unless runtime code special-cases it"
-    },
-    {
-      "id": "NullPointerException.\u003cinit\u003e(Exception)",
-      "type": "NullPointerException",
-      "member": "NullPointerException",
-      "kind": "constructor",
-      "parameters": [
-        "Exception"
-      ],
-      "status": "passive-default",
-      "mode": "passive-dto",
-      "owner": "vm-stdlib",
-      "failureShape": "constructor exception type and message parity",
-      "notes": "shape is available; behavior is passive/default unless runtime code special-cases it"
-    },
-    {
-      "id": "NullPointerException.\u003cinit\u003e(String)",
-      "type": "NullPointerException",
-      "member": "NullPointerException",
-      "kind": "constructor",
-      "parameters": [
-        "String"
-      ],
-      "status": "passive-default",
-      "mode": "passive-dto",
-      "owner": "vm-stdlib",
-      "failureShape": "constructor exception type and message parity",
-      "notes": "shape is available; behavior is passive/default unless runtime code special-cases it"
-    },
-    {
-      "id": "NullPointerException.\u003cinit\u003e(String,Exception)",
-      "type": "NullPointerException",
-      "member": "NullPointerException",
-      "kind": "constructor",
-      "parameters": [
-        "String",
-        "Exception"
-      ],
       "status": "passive-default",
       "mode": "passive-dto",
       "owner": "vm-stdlib",
@@ -745322,102 +745139,6 @@
       "notes": "shape is available; behavior is passive/default unless runtime code special-cases it"
     },
     {
-      "id": "Pattern.CANON_EQ()",
-      "type": "Pattern",
-      "member": "CANON_EQ",
-      "kind": "property",
-      "static": true,
-      "returnType": "Integer",
-      "status": "passive-default",
-      "mode": "passive-dto",
-      "owner": "vm-stdlib",
-      "notes": "shape is available; behavior is passive/default unless runtime code special-cases it"
-    },
-    {
-      "id": "Pattern.CASE_INSENSITIVE()",
-      "type": "Pattern",
-      "member": "CASE_INSENSITIVE",
-      "kind": "property",
-      "static": true,
-      "returnType": "Integer",
-      "status": "passive-default",
-      "mode": "passive-dto",
-      "owner": "vm-stdlib",
-      "notes": "shape is available; behavior is passive/default unless runtime code special-cases it"
-    },
-    {
-      "id": "Pattern.COMMENTS()",
-      "type": "Pattern",
-      "member": "COMMENTS",
-      "kind": "property",
-      "static": true,
-      "returnType": "Integer",
-      "status": "passive-default",
-      "mode": "passive-dto",
-      "owner": "vm-stdlib",
-      "notes": "shape is available; behavior is passive/default unless runtime code special-cases it"
-    },
-    {
-      "id": "Pattern.DOTALL()",
-      "type": "Pattern",
-      "member": "DOTALL",
-      "kind": "property",
-      "static": true,
-      "returnType": "Integer",
-      "status": "passive-default",
-      "mode": "passive-dto",
-      "owner": "vm-stdlib",
-      "notes": "shape is available; behavior is passive/default unless runtime code special-cases it"
-    },
-    {
-      "id": "Pattern.LITERAL()",
-      "type": "Pattern",
-      "member": "LITERAL",
-      "kind": "property",
-      "static": true,
-      "returnType": "Integer",
-      "status": "passive-default",
-      "mode": "passive-dto",
-      "owner": "vm-stdlib",
-      "notes": "shape is available; behavior is passive/default unless runtime code special-cases it"
-    },
-    {
-      "id": "Pattern.MULTILINE()",
-      "type": "Pattern",
-      "member": "MULTILINE",
-      "kind": "property",
-      "static": true,
-      "returnType": "Integer",
-      "status": "passive-default",
-      "mode": "passive-dto",
-      "owner": "vm-stdlib",
-      "notes": "shape is available; behavior is passive/default unless runtime code special-cases it"
-    },
-    {
-      "id": "Pattern.UNICODE_CASE()",
-      "type": "Pattern",
-      "member": "UNICODE_CASE",
-      "kind": "property",
-      "static": true,
-      "returnType": "Integer",
-      "status": "passive-default",
-      "mode": "passive-dto",
-      "owner": "vm-stdlib",
-      "notes": "shape is available; behavior is passive/default unless runtime code special-cases it"
-    },
-    {
-      "id": "Pattern.UNIX_LINES()",
-      "type": "Pattern",
-      "member": "UNIX_LINES",
-      "kind": "property",
-      "static": true,
-      "returnType": "Integer",
-      "status": "passive-default",
-      "mode": "passive-dto",
-      "owner": "vm-stdlib",
-      "notes": "shape is available; behavior is passive/default unless runtime code special-cases it"
-    },
-    {
       "id": "Pattern.clone()",
       "type": "Pattern",
       "member": "clone",
@@ -745438,26 +745159,6 @@
       "returnType": "Pattern",
       "parameters": [
         "String"
-      ],
-      "status": "implemented",
-      "mode": "compile-shape",
-      "owner": "vm-stdlib",
-      "failureShape": "exception type/message parity, including null and bounds errors",
-      "evidence": [
-        "stdlib matrix: Pattern.compile"
-      ],
-      "notes": "Compiles the supported regexp2-backed Java regex path: common flags, quote escapes, lookaround, named groups/backrefs, atomic groups, possessive quantifiers, \\G, \\R, \\h/\\v, (?U), Java Unicode aliases, UAX #29 \\X and \\b{g}, and nested class algebra."
-    },
-    {
-      "id": "Pattern.compile(String,Integer)",
-      "type": "Pattern",
-      "member": "compile",
-      "kind": "method",
-      "static": true,
-      "returnType": "Pattern",
-      "parameters": [
-        "String",
-        "Integer"
       ],
       "status": "implemented",
       "mode": "compile-shape",
