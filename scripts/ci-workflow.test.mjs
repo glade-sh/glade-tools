@@ -129,7 +129,7 @@ test("manual Salesforce correctness uses attempt-unique server cleanup authority
 });
 
 test("Salesforce correctness publishes one exact cross-repository authority", () => {
-  assert.equal(apexLanguageRules.gladeCommit, "7fb6a2b92bce2cc72dc0f21f629a5765fb0c75a7");
+  assert.equal(apexLanguageRules.gladeCommit, "8306d5e796df5c1749e7cacd4f176acfddd694a0");
   for (const marker of [
     'TOOLS_SHA="$(git rev-parse HEAD)"',
     'test "$TOOLS_SHA" = "$GITHUB_SHA"',
