@@ -1001,7 +1001,7 @@ func TestScanSuppressesSupportedVisualforceRuntimeReferences(t *testing.T) {
 	writeFile(t, filepath.Join(root, "force-app/main/default/pages/MetadataOnly.page-meta.xml"), `<ApexPage><label>Metadata Only</label></ApexPage>`)
 	writeFile(t, filepath.Join(root, "outside/pages/Loose.page"), `<apex:page />`)
 	writeFile(t, filepath.Join(root, "force-app/main/default/objects/pkg__Thing__c/pkg__Thing__c.object-meta.xml"), `<CustomObject><label>Thing</label><pluralLabel>Things</pluralLabel></CustomObject>`)
-	writeFile(t, filepath.Join(root, "refs/vendnsc/pages/vendnsc__Order.page"), `<apex:page standardController="vendnsc__Order__c" />`)
+	writeFile(t, filepath.Join(root, "refs/acme/pages/acme__Order.page"), `<apex:page standardController="acme__Order__c" />`)
 	writeFile(t, filepath.Join(root, "refs/pkg/pages/pkg__ManagedPage.page"), `<apex:page />`)
 	writeFile(t, filepath.Join(root, "refs/ext/pages/ext__ManagedExtension.page"), `<apex:page standardController="Account" extensions="ext.ExternalController" />`)
 	writeFile(t, filepath.Join(root, "force-app/main/default/classes/UsesVisualforce.cls"), `public class UsesVisualforce {
@@ -1009,7 +1009,7 @@ func TestScanSuppressesSupportedVisualforceRuntimeReferences(t *testing.T) {
     PageReference page = Page.AccountView;
     PageReference metadataOnly = Page.MetadataOnly;
     PageReference loose = Page.Loose;
-    PageReference managedPage = Page.vendnsc__Order;
+    PageReference managedPage = Page.acme__Order;
     PageReference externalManagedPage = Page.pkg__ManagedPage;
     PageReference missingManagedPage = Page.pkg__MissingManagedPage;
     ApexPages.currentPage().getParameters().put('id', '001000000000001AAA');
@@ -1045,8 +1045,8 @@ func TestScanSuppressesSupportedVisualforceRuntimeReferences(t *testing.T) {
 	if hasLineFinding(report, "visualforce.controller-test", "force-app/main/default/classes/UsesVisualforce.cls", "Page.Loose") {
 		t.Fatalf("Visualforce pages discovered outside package roots should be registered")
 	}
-	if hasLineFinding(report, "visualforce.controller-test", "force-app/main/default/classes/UsesVisualforce.cls", "Page.vendnsc__Order") {
-		t.Fatalf("registered managed Page.vendnsc__Order reference should not be reported")
+	if hasLineFinding(report, "visualforce.controller-test", "force-app/main/default/classes/UsesVisualforce.cls", "Page.acme__Order") {
+		t.Fatalf("registered managed Page.acme__Order reference should not be reported")
 	}
 	if hasLineFinding(report, "visualforce.controller-test", "force-app/main/default/classes/UsesVisualforce.cls", "Page.pkg__ManagedPage") {
 		t.Fatalf("managed-package Page.* references should not be reported when page metadata is known")
@@ -1806,7 +1806,7 @@ func TestScanCountsReportAndDashboardMetadata(t *testing.T) {
 
 func TestScanUsesMetadataOutsideConfiguredPackageDirectories(t *testing.T) {
 	root := t.TempDir()
-	writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"namespace":"vendnsb","packageDirectories":[{"path":"core","default":true}]}`)
+	writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"namespace":"namz","packageDirectories":[{"path":"core","default":true}]}`)
 	writeFile(t, filepath.Join(root, "core/customMetadata/pkg__SOQLQuery.Default.md-meta.xml"), `<CustomMetadata>
   <label>Default Query</label>
 </CustomMetadata>`)

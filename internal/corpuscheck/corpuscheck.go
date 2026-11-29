@@ -26,6 +26,8 @@ type Options struct {
 	MaxUnclassified          int
 	SimulateSourceAPIVersion string
 	ExpectedDiagnostics      string
+	// PackageConfig is an optional path to a package-config JSON file; see Classifier.
+	PackageConfig string
 }
 
 type Report struct {
@@ -125,6 +127,10 @@ func Check(ctx context.Context, options Options) (Report, error) {
 	if strings.TrimSpace(options.OutDir) == "" {
 		return Report{}, errors.New("--out requires a value")
 	}
+	classifier, err := LoadClassifier(options.PackageConfig)
+	if err != nil {
+		return Report{}, err
+	}
 	targetVersion := strings.TrimSpace(options.SimulateSourceAPIVersion)
 	if targetVersion != "" {
 		if _, err := sourceAPIVersionMajor(targetVersion); err != nil {
@@ -172,7 +178,7 @@ func Check(ctx context.Context, options Options) (Report, error) {
 				return report, err
 			}
 		}
-		result, diagnostics, changes, err := runProjectWithUpgradeSimulation(ctx, options.Glade, project, projectID, targetVersion)
+		result, diagnostics, changes, err := runProjectWithUpgradeSimulation(ctx, classifier, options.Glade, project, projectID, targetVersion)
 		if err != nil {
 			return report, err
 		}
@@ -386,9 +392,9 @@ func observedDiagnosticKey(diagnostic ClassifiedDiagnostic) string {
 	return strings.Join([]string{diagnostic.Project, diagnostic.Class, diagnostic.Code, diagnostic.File, strconv.Itoa(diagnostic.Line), strconv.Itoa(diagnostic.Column), diagnostic.Severity, diagnostic.Message}, "\x00")
 }
 
-func runProjectWithUpgradeSimulation(ctx context.Context, glade, project, projectID, targetVersion string) (result ProjectResult, diagnostics []ClassifiedDiagnostic, changes []UpgradeSimulationChange, retErr error) {
+func runProjectWithUpgradeSimulation(ctx context.Context, classifier Classifier, glade, project, projectID, targetVersion string) (result ProjectResult, diagnostics []ClassifiedDiagnostic, changes []UpgradeSimulationChange, retErr error) {
 	if targetVersion == "" {
-		result, diagnostics = runProject(ctx, glade, project)
+		result, diagnostics = runProject(ctx, classifier, glade, project)
 		return result, diagnostics, nil, nil
 	}
 	temporaryRoot, err := os.MkdirTemp("", "glade-corpus-upgrade-*")
@@ -415,7 +421,7 @@ func runProjectWithUpgradeSimulation(ctx context.Context, glade, project, projec
 	if err != nil {
 		return ProjectResult{}, nil, nil, err
 	}
-	result, diagnostics = runProject(ctx, glade, temporaryProject)
+	result, diagnostics = runProject(ctx, classifier, glade, temporaryProject)
 	result.Path = project
 	return result, diagnostics, changes, nil
 }
@@ -808,7 +814,7 @@ func rejectStaleGeneratedReports(outDir string) error {
 	return fmt.Errorf("stale generated report files in --out %s: %s; remove them or choose a fresh --out", outDir, strings.Join(stale, ", "))
 }
 
-func runProject(ctx context.Context, glade string, project string) (ProjectResult, []ClassifiedDiagnostic) {
+func runProject(ctx context.Context, classifier Classifier, glade string, project string) (ProjectResult, []ClassifiedDiagnostic) {
 	cmd := exec.CommandContext(ctx, glade, "check", "--project", project, "--format", "json", "--no-progress", "--no-cache")
 	var stderr bytes.Buffer
 	cmd.Stderr = &stderr
@@ -848,7 +854,7 @@ func runProject(ctx context.Context, glade string, project string) (ProjectResul
 	}
 	projectName := filepath.Base(project)
 	result := ProjectResult{Name: projectName, Path: project, ExitCode: exitCode}
-	diagnostics, parseErr := parseDiagnostics(projectName, out)
+	diagnostics, parseErr := parseDiagnostics(classifier, projectName, out)
 	if parseErr != nil {
 		raw := strings.TrimSpace(string(out))
 		if raw == "" {
@@ -868,7 +874,7 @@ func runProject(ctx context.Context, glade string, project string) (ProjectResul
 	return result, diagnostics
 }
 
-func parseDiagnostics(project string, data []byte) ([]ClassifiedDiagnostic, error) {
+func parseDiagnostics(classifier Classifier, project string, data []byte) ([]ClassifiedDiagnostic, error) {
 	data = bytes.TrimSpace(data)
 	if len(data) == 0 {
 		return nil, nil
@@ -892,7 +898,7 @@ func parseDiagnostics(project string, data []byte) ([]ClassifiedDiagnostic, erro
 			Raw:      string(encoded),
 		}
 		diag.Stem = diagnosticStem(diag.Code)
-		diag.Class = Classify(diag)
+		diag.Class = classifier.Classify(diag)
 		out = append(out, diag)
 	}
 	return out, nil
@@ -922,6 +928,12 @@ func collectDiagnosticObjects(value any) []map[string]any {
 }
 
 func Classify(diag ClassifiedDiagnostic) string {
+	return Classifier{}.Classify(diag)
+}
+
+// Classify assigns a diagnostic class using the public rules plus any
+// package-specific markers carried by the classifier.
+func (c Classifier) Classify(diag ClassifiedDiagnostic) string {
 	code := strings.ToUpper(diag.Code)
 	text := strings.ToLower(diag.Project + " " + diag.Message + " " + diag.File)
 	messageText := strings.ToLower(diag.Message)
@@ -932,7 +944,7 @@ func Classify(diag ClassifiedDiagnostic) string {
 		return "performance-advisory"
 	case code == "GLADETYPE001" || strings.Contains(text, "duplicate declaration"):
 		return "project-discovery-duplicate"
-	case diagnosticLooksLikeMissingMetadata(code, messageText):
+	case c.diagnosticLooksLikeMissingMetadata(code, messageText):
 		return "project-metadata-missing"
 	case diagnosticLooksLikeProjectSourceInvalid(code, text):
 		return "project-source-invalid"
@@ -951,7 +963,7 @@ func Classify(diag ClassifiedDiagnostic) string {
 	}
 }
 
-func diagnosticLooksLikeMissingMetadata(code, text string) bool {
+func (c Classifier) diagnosticLooksLikeMissingMetadata(code, text string) bool {
 	if code == "GLADESEMA_QUERY_OBJECT" && (strings.Contains(text, "__c") || strings.Contains(text, "__mdt") || strings.Contains(text, "__e")) {
 		return true
 	}
@@ -961,10 +973,10 @@ func diagnosticLooksLikeMissingMetadata(code, text string) bool {
 	if strings.Contains(text, "custom field") {
 		return true
 	}
-	if diagnosticTextMentionsMissingPackageSource(text) {
+	if c.diagnosticTextMentionsMissingPackageSource(text) {
 		return true
 	}
-	if strings.Contains(text, "unknown variable") && (strings.Contains(text, "vendnsc.") || strings.Contains(text, "vendnsc__")) {
+	if strings.Contains(text, "unknown variable") && c.mentionsNamespace(text) {
 		return true
 	}
 	if strings.Contains(text, "unknown relationship") || strings.Contains(text, "relationship path") {
@@ -976,7 +988,7 @@ func diagnosticLooksLikeMissingMetadata(code, text string) bool {
 	if strings.Contains(text, "unknown expression type") && quotedDiagnosticNameLooksMetadata(text, "unknown expression type \"") {
 		return true
 	}
-	if strings.Contains(text, "unknown expression type") && quotedDiagnosticNameLooksMissingPackageSource(text, "unknown expression type \"") {
+	if strings.Contains(text, "unknown expression type") && c.quotedDiagnosticNameLooksMissingPackageSource(text, "unknown expression type \"") {
 		return true
 	}
 	if strings.Contains(text, "unknown constructor target") && quotedDiagnosticNameLooksMetadata(text, "unknown constructor target \"") {
@@ -988,7 +1000,7 @@ func diagnosticLooksLikeMissingMetadata(code, text string) bool {
 		"declares local \"",
 		"declares enhanced-for local \"",
 	} {
-		if quotedDiagnosticNameLooksMissingPackageSource(text, prefix) {
+		if c.quotedDiagnosticNameLooksMissingPackageSource(text, prefix) {
 			return true
 		}
 	}
@@ -1096,98 +1108,47 @@ func quotedDiagnosticNameLooksMetadata(text, prefix string) bool {
 		strings.HasSuffix(name, "__e")
 }
 
-func quotedDiagnosticNameLooksMissingPackageSource(text, prefix string) bool {
+func (c Classifier) quotedDiagnosticNameLooksMissingPackageSource(text, prefix string) bool {
 	name, ok := quotedDiagnosticName(text, prefix)
 	if !ok {
 		return false
 	}
-	return diagnosticNameLooksMissingPackageSource(name)
+	return c.diagnosticNameLooksMissingPackageSource(name)
 }
 
-func diagnosticNameLooksMissingPackageSource(name string) bool {
+func (c Classifier) diagnosticNameLooksMissingPackageSource(name string) bool {
 	lower := strings.ToLower(strings.TrimSpace(name))
 	if lower == "" {
 		return false
 	}
-	switch lower {
-	case "classname46", "classname47", "classname48":
-		return true
-	}
-	for _, prefix := range []string{"fflib_", "di_", "usf3.", "metadataservice.", "sfab_", "vendnsc.", "vendnsc__"} {
+	for _, prefix := range []string{"fflib_", "di_", "usf3.", "metadataservice.", "sfab_"} {
 		if strings.HasPrefix(lower, prefix) {
 			return true
 		}
 	}
-	for _, name := range []string{
-		"classname01",
-		"classname02",
-		"classname03",
-		"classname04",
-		"classname05",
-		"classname06",
-		"classname07",
-		"classname08",
-		"classname09",
-		"classname10",
-		"classname11",
-		"classname12",
-		"classname13",
-		"classname14",
-		"classname15",
-		"classname16",
-		"classname17",
-		"classname18",
-		"classname19",
-		"classname20",
-		"classname21",
-		"classname22",
-		"classname23",
-		"classname24",
-		"classname25",
-		"classname26",
-		"classname27",
-		"classname28",
-		"classname29",
-		"classname30",
-		"classname31",
-		"classname32",
-		"classname33",
-		"classname34",
-		"classname35",
-		"classname36",
-		"classname37",
-		"classname38",
-		"classname39",
-		"classname40",
-		"classname41",
-		"classname42",
-		"classname43",
-		"classname44",
-		"classname45",
-	} {
-		if lower == name {
+	for _, ns := range c.namespaces {
+		if strings.HasPrefix(lower, ns+".") || strings.HasPrefix(lower, ns+"__") {
 			return true
 		}
+	}
+	if c.packageSourceNames[lower] {
+		return true
 	}
 	return false
 }
 
-func diagnosticTextMentionsMissingPackageSource(text string) bool {
+func (c Classifier) diagnosticTextMentionsMissingPackageSource(text string) bool {
 	if strings.Contains(text, "fflib_") || strings.Contains(text, "di_") || strings.Contains(text, "usf3.") || strings.Contains(text, "metadataservice.") ||
 		strings.Contains(text, "metadataserviceexamples.") ||
 		strings.Contains(text, "sfab_") {
 		return true
 	}
-	for _, marker := range []string{
-		"vendnsc.bankaccountdetail",
-		"vendnsc.creditcarddetail",
-		"vendnsc.membershiporderitemtypecartsubmitter",
-		"vendnsc.classname29",
-		"vendnsc.productbase",
-		"vendnsc.classname36",
-		"vendnsc.standardbulkpricingmanager",
-		"vendnsc__",
-	} {
+	for _, ns := range c.namespaces {
+		if strings.Contains(text, ns+"__") {
+			return true
+		}
+	}
+	for _, marker := range c.packageSourceMarkers {
 		if strings.Contains(text, marker) {
 			return true
 		}
