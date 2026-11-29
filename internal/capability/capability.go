@@ -115,13 +115,13 @@ func WriteMarkdown(w io.Writer, report Report) error {
 		ready = "ready"
 	}
 
-	if _, err := fmt.Fprintf(w, "# Compatibility Dashboard\n\n"); err != nil {
+	if _, err := fmt.Fprintf(w, "# Compatibility dashboard\n\n"); err != nil {
 		return err
 	}
 	if _, err := fmt.Fprintf(w, "Generated from the first-party compat plugin capability catalog.\n\n"); err != nil {
 		return err
 	}
-	if _, err := fmt.Fprintf(w, "## Full Local Support Exit Criteria\n\n"); err != nil {
+	if _, err := fmt.Fprintf(w, "## Full local support exit criteria\n\n"); err != nil {
 		return err
 	}
 	if _, err := fmt.Fprintf(w, "No post-MVP lane may stay `partial`. Each lane must be split into a complete local `supported` row plus exact hosted-service `unsupported` rows where needed. Local supported rows must cite deterministic tests, fixture evidence, or generated docs.\n\n"); err != nil {
@@ -146,7 +146,7 @@ func WriteMarkdown(w io.Writer, report Report) error {
 		return err
 	}
 
-	if _, err := fmt.Fprintf(w, "## Status Counts\n\n"); err != nil {
+	if _, err := fmt.Fprintf(w, "## Status counts\n\n"); err != nil {
 		return err
 	}
 	if _, err := fmt.Fprintf(w, "| Status | Features |\n| --- | ---: |\n"); err != nil {
@@ -158,7 +158,7 @@ func WriteMarkdown(w io.Writer, report Report) error {
 		}
 	}
 
-	if _, err := fmt.Fprintf(w, "\n## Required MVP Capabilities\n\n"); err != nil {
+	if _, err := fmt.Fprintf(w, "\n## Required MVP capabilities\n\n"); err != nil {
 		return err
 	}
 	if _, err := fmt.Fprintf(w, "| Area | ID | Status | Capability | Notes |\n| --- | --- | --- | --- | --- |\n"); err != nil {
@@ -180,7 +180,7 @@ func WriteMarkdown(w io.Writer, report Report) error {
 			return err
 		}
 	}
-	if _, err := fmt.Fprintf(w, "\n## Tracked Post-MVP Capabilities\n\n"); err != nil {
+	if _, err := fmt.Fprintf(w, "\n## Tracked post-MVP capabilities\n\n"); err != nil {
 		return err
 	}
 	if _, err := fmt.Fprintf(w, "| Area | ID | Status | Capability | Notes |\n| --- | --- | --- | --- | --- |\n"); err != nil {
@@ -206,7 +206,7 @@ func WriteMarkdown(w io.Writer, report Report) error {
 }
 
 func WriteKnownGapsMarkdown(w io.Writer, report Report) error {
-	if _, err := fmt.Fprintf(w, "# Known Gaps\n\n"); err != nil {
+	if _, err := fmt.Fprintf(w, "# Known gaps\n\n"); err != nil {
 		return err
 	}
 	if _, err := fmt.Fprintf(w, "Generated from the first-party compat plugin capability catalog.\n\n"); err != nil {
