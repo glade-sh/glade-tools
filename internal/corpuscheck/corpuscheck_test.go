@@ -848,7 +848,7 @@ func TestClassifyClosureAllowedDiagnosticsAreNarrow(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if got := Classify(tt.diag); got != tt.want {
+			if got := testClassifier().Classify(tt.diag); got != tt.want {
 				t.Fatalf("Classify() = %q, want %q", got, tt.want)
 			}
 		})
@@ -893,13 +893,13 @@ func TestClassifyPrivateCorpusProductShapedDiagnostics(t *testing.T) {
 		},
 		{
 			name: "generated variable name stays semantic",
-			diag: ClassifiedDiagnostic{Code: "GLADESEMA018", Message: `method "handleEvent" initializes List<vendnsc.classname24> local "generatedLines" with vendnsc.classname24`},
+			diag: ClassifiedDiagnostic{Code: "GLADESEMA018", Message: `method "handleEvent" initializes List<acme.WidgetLine> local "generatedLines" with acme.WidgetLine`},
 			want: "semantic-contract-gap",
 		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if got := Classify(tt.diag); got != tt.want {
+			if got := testClassifier().Classify(tt.diag); got != tt.want {
 				t.Fatalf("Classify() = %q, want %q", got, tt.want)
 			}
 		})
@@ -919,12 +919,12 @@ func TestClassifyPrivateCorpusMetadataDiagnostics(t *testing.T) {
 		},
 		{
 			name: "unknown namespaced package type is metadata until source is present",
-			diag: ClassifiedDiagnostic{Code: "GLADESEMA004", Message: `method "run" parameter "line" references unknown type "pkg.classname24"`},
+			diag: ClassifiedDiagnostic{Code: "GLADESEMA004", Message: `method "run" parameter "line" references unknown type "pkg.WidgetLine"`},
 			want: "project-metadata-missing",
 		},
 		{
 			name: "unknown arbitrary namespaced package type is metadata until source is present",
-			diag: ClassifiedDiagnostic{Code: "GLADESEMA004", Message: `method "run" parameter "line" references unknown type "vendnsb.classname24"`},
+			diag: ClassifiedDiagnostic{Code: "GLADESEMA004", Message: `method "run" parameter "line" references unknown type "namz.WidgetLine"`},
 			want: "project-metadata-missing",
 		},
 		{
@@ -934,7 +934,7 @@ func TestClassifyPrivateCorpusMetadataDiagnostics(t *testing.T) {
 		},
 		{
 			name: "unknown dependency inner enum is metadata until source is present",
-			diag: ClassifiedDiagnostic{Code: "GLADESEMA004", Message: `constructor "ApplicationSObjectSelector" parameter "classname46" references unknown type "classname46"`},
+			diag: ClassifiedDiagnostic{Code: "GLADESEMA004", Message: `constructor "ApplicationSObjectSelector" parameter "widgetAccess" references unknown type "WidgetAccess"`},
 			want: "project-metadata-missing",
 		},
 		{
@@ -944,12 +944,12 @@ func TestClassifyPrivateCorpusMetadataDiagnostics(t *testing.T) {
 		},
 		{
 			name: "unknown dependency nested exception is metadata until source is present",
-			diag: ClassifiedDiagnostic{Code: "GLADESEMA006", Message: `method "configure" constructs unknown type "classname48"`},
+			diag: ClassifiedDiagnostic{Code: "GLADESEMA006", Message: `method "configure" constructs unknown type "WidgetException"`},
 			want: "project-metadata-missing",
 		},
 		{
 			name: "missing fflib enum expression is metadata until source is present",
-			diag: ClassifiedDiagnostic{Code: "GLADESEMA013", Message: `method "testConstructors" reads unknown variable "fflib_SObjectSelector.classname46.LEGACY"`},
+			diag: ClassifiedDiagnostic{Code: "GLADESEMA013", Message: `method "testConstructors" reads unknown variable "fflib_SObjectSelector.WidgetAccess.LEGACY"`},
 			want: "project-metadata-missing",
 		},
 		{
@@ -959,32 +959,32 @@ func TestClassifyPrivateCorpusMetadataDiagnostics(t *testing.T) {
 		},
 		{
 			name: "unknown mock helper is metadata until source is present",
-			diag: ClassifiedDiagnostic{Code: "GLADESEMA006", Message: `method "test" constructs unknown type "classname47"`},
+			diag: ClassifiedDiagnostic{Code: "GLADESEMA006", Message: `method "test" constructs unknown type "MockWidgetGenerator"`},
 			want: "project-metadata-missing",
 		},
 		{
 			name: "unknown method on custom field path is metadata",
-			diag: ClassifiedDiagnostic{Code: "GLADESEMA008", Message: `method "generateDescriptionText" calls unknown method "agreement.vendnsb__StartDate__c.format"`},
+			diag: ClassifiedDiagnostic{Code: "GLADESEMA008", Message: `method "generateDescriptionText" calls unknown method "agreement.namz__StartDate__c.format"`},
 			want: "project-metadata-missing",
 		},
 		{
 			name: "unknown custom object expression type is metadata",
-			diag: ClassifiedDiagnostic{Code: "GLADESEMA006", Message: `method "create" references unknown expression type "VENDNS__Product__c"`},
+			diag: ClassifiedDiagnostic{Code: "GLADESEMA006", Message: `method "create" references unknown expression type "NU__Product__c"`},
 			want: "project-metadata-missing",
 		},
 		{
 			name: "unknown namespaced expression type is metadata",
-			diag: ClassifiedDiagnostic{Code: "GLADESEMA006", Message: `method "setAgreementFieldsFromCartLine" references unknown expression type "vendnsb.OrderLineAgreement"`},
+			diag: ClassifiedDiagnostic{Code: "GLADESEMA006", Message: `method "setAgreementFieldsFromCartLine" references unknown expression type "namz.WidgetLineAgreement"`},
 			want: "project-metadata-missing",
 		},
 		{
 			name: "unknown private expression type is metadata until source is present",
-			diag: ClassifiedDiagnostic{Code: "GLADESEMA006", Message: `method "fetchClassname02" references unknown expression type "classname01"`},
+			diag: ClassifiedDiagnostic{Code: "GLADESEMA006", Message: `method "fetchWidgetDto" references unknown expression type "WidgetBase"`},
 			want: "project-metadata-missing",
 		},
 		{
 			name: "unknown namespaced super constructor target is metadata",
-			diag: ClassifiedDiagnostic{Code: "GLADESEMA011", Message: `constructor "ProgramAgreementSetter" has invalid super(...) call: unknown constructor target "vendnsb.AgreementSetter"`},
+			diag: ClassifiedDiagnostic{Code: "GLADESEMA011", Message: `constructor "ProgramAgreementSetter" has invalid super(...) call: unknown constructor target "namz.AgreementSetter"`},
 			want: "project-metadata-missing",
 		},
 		{
@@ -994,17 +994,17 @@ func TestClassifyPrivateCorpusMetadataDiagnostics(t *testing.T) {
 		},
 		{
 			name: "private package DTO type is metadata until source is present",
-			diag: ClassifiedDiagnostic{Code: "GLADESEMA006", Message: `method "buildDto" declares enhanced-for local "classname30" with unknown type "classname30"`},
+			diag: ClassifiedDiagnostic{Code: "GLADESEMA006", Message: `method "buildDto" declares enhanced-for local "widgetItem" with unknown type "WidgetItem"`},
 			want: "project-metadata-missing",
 		},
 		{
-			name: "private vendnsc assignment is metadata until package source is present",
-			diag: ClassifiedDiagnostic{Code: "GLADESEMA018", Message: `method "storePayment" assigns detailsToStore with vendnsc.CreditCardDetail`},
+			name: "private acme assignment is metadata until package source is present",
+			diag: ClassifiedDiagnostic{Code: "GLADESEMA018", Message: `method "storePayment" assigns detailsToStore with acme.WidgetDetail`},
 			want: "project-metadata-missing",
 		},
 		{
 			name: "private relationship metadata mismatch is metadata",
-			diag: ClassifiedDiagnostic{Code: "GLADESEMA024", Message: `method "buildOfferings" enhanced-for assigns vendnsc__ParentProduct__c elements to vendnsc__ProductLink__c variable "parentProductLink"`},
+			diag: ClassifiedDiagnostic{Code: "GLADESEMA024", Message: `method "buildOfferings" enhanced-for assigns acme__ParentProduct__c elements to acme__ProductLink__c variable "parentProductLink"`},
 			want: "project-metadata-missing",
 		},
 		{
@@ -1020,7 +1020,7 @@ func TestClassifyPrivateCorpusMetadataDiagnostics(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if got := Classify(tt.diag); got != tt.want {
+			if got := testClassifier().Classify(tt.diag); got != tt.want {
 				t.Fatalf("Classify() = %q, want %q", got, tt.want)
 			}
 		})
@@ -1033,7 +1033,7 @@ func TestClassifyMissingPackageSourceUsesDiagnosticMessageNotSourcePath(t *testi
 		File:    "force-app/main/default/classes/fflib_SObjectSelector.cls",
 		Message: `method "select" calls unknown method "QueryFactory.execute"`,
 	}
-	if got := Classify(pathOnly); got != "semantic-contract-gap" {
+	if got := testClassifier().Classify(pathOnly); got != "semantic-contract-gap" {
 		t.Fatalf("Classify(path-only fflib marker) = %q, want semantic-contract-gap", got)
 	}
 
@@ -1042,7 +1042,7 @@ func TestClassifyMissingPackageSourceUsesDiagnosticMessageNotSourcePath(t *testi
 		Project: "fflib-apex-mocks",
 		Message: `method "select" calls unknown method "QueryFactory.execute"`,
 	}
-	if got := Classify(projectOnly); got != "semantic-contract-gap" {
+	if got := testClassifier().Classify(projectOnly); got != "semantic-contract-gap" {
 		t.Fatalf("Classify(project-only fflib marker) = %q, want semantic-contract-gap", got)
 	}
 
@@ -1051,7 +1051,7 @@ func TestClassifyMissingPackageSourceUsesDiagnosticMessageNotSourcePath(t *testi
 		File:    "force-app/main/default/classes/Selector.cls",
 		Message: `method "select" references unknown type "fflib_QueryFactory"`,
 	}
-	if got := Classify(messageMarker); got != "project-metadata-missing" {
+	if got := testClassifier().Classify(messageMarker); got != "project-metadata-missing" {
 		t.Fatalf("Classify(message fflib marker) = %q, want project-metadata-missing", got)
 	}
 }
@@ -1068,7 +1068,7 @@ func TestClassifyMetadataIdentifierDoesNotImplyMissingProjectMetadata(t *testing
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
-			if got := Classify(diag); got != "semantic-contract-gap" {
+			if got := testClassifier().Classify(diag); got != "semantic-contract-gap" {
 				t.Fatalf("Classify() = %q, want semantic-contract-gap", got)
 			}
 		})
@@ -1080,7 +1080,7 @@ func TestClassifyMissingMetadataServiceExamplesSource(t *testing.T) {
 		Code:    "GLADESEMA008",
 		Message: `method "execute" calls unknown method "MetadataServiceExamples.createService"`,
 	}
-	if got := Classify(diag); got != "project-metadata-missing" {
+	if got := testClassifier().Classify(diag); got != "project-metadata-missing" {
 		t.Fatalf("Classify() = %q, want project-metadata-missing", got)
 	}
 }
@@ -1107,7 +1107,7 @@ func TestClassifyPublicCorpusProjectSourceInvalidDiagnostics(t *testing.T) {
 			want: "project-source-invalid",
 		},
 		{
-			name: "classname30 test helper scalar initialization is project source invalid",
+			name: "product test helper scalar initialization is project source invalid",
 			diag: ClassifiedDiagnostic{Code: "GLADESEMA018", Message: `method "availableTicketsWithConflictsConflictWithEachOtherWhenConflictsOverlap" initializes product1 with String`},
 			want: "project-source-invalid",
 		},
@@ -1134,7 +1134,7 @@ func TestClassifyPublicCorpusProjectSourceInvalidDiagnostics(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if got := Classify(tt.diag); got != tt.want {
+			if got := testClassifier().Classify(tt.diag); got != tt.want {
 				t.Fatalf("Classify() = %q, want %q", got, tt.want)
 			}
 		})
