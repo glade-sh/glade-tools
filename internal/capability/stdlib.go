@@ -32,7 +32,7 @@ func WriteStdlibJSON(w io.Writer) error {
 }
 
 func WriteStdlibMarkdown(w io.Writer) error {
-	if _, err := fmt.Fprintln(w, "# Standard Library Coverage"); err != nil {
+	if _, err := fmt.Fprintln(w, "# Standard library coverage"); err != nil {
 		return err
 	}
 	if _, err := fmt.Fprintln(w, "\nGenerated from the first-party compat plugin capability catalog."); err != nil {

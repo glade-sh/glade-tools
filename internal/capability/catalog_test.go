@@ -523,7 +523,7 @@ func TestBuildStandardObjectCoverageReport(t *testing.T) {
 	if err := WriteStandardObjectCoverageMarkdown(&out, report); err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(out.String(), "# Standard Object Coverage") || !strings.Contains(out.String(), "`Account`") {
+	if !strings.Contains(out.String(), "# Standard object coverage") || !strings.Contains(out.String(), "`Account`") {
 		t.Fatalf("markdown = %q", out.String())
 	}
 }

@@ -150,7 +150,7 @@ func WriteStandardObjectCoverageJSON(w io.Writer, report StandardObjectCoverageR
 }
 
 func WriteStandardObjectCoverageMarkdown(w io.Writer, report StandardObjectCoverageReport) error {
-	if _, err := fmt.Fprintln(w, "# Standard Object Coverage"); err != nil {
+	if _, err := fmt.Fprintln(w, "# Standard object coverage"); err != nil {
 		return err
 	}
 	if _, err := fmt.Fprintln(w, "\nGenerated from `internal/storage` standard object metadata."); err != nil {

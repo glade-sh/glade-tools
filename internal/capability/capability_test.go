@@ -313,13 +313,13 @@ func TestWriteMarkdown(t *testing.T) {
 	}
 	text := out.String()
 	for _, want := range []string{
-		"# Compatibility Dashboard",
+		"# Compatibility dashboard",
 		"Generated from the first-party compat plugin capability catalog.",
-		"## Full Local Support Exit Criteria",
+		"## Full local support exit criteria",
 		"Required complete:",
 		"| Area | ID | Status | Capability | Notes |",
 		"`triggers.runtime`",
-		"## Tracked Post-MVP Capabilities",
+		"## Tracked post-MVP capabilities",
 		"`server.rest-breadth.local-expanded`",
 	} {
 		if !strings.Contains(text, want) {
@@ -335,7 +335,7 @@ func TestWriteKnownGapsMarkdown(t *testing.T) {
 	}
 	text := out.String()
 	for _, want := range []string{
-		"# Known Gaps",
+		"# Known gaps",
 		"Generated from the first-party compat plugin capability catalog.",
 		"These areas are unsupported or partly supported in the local runtime.\n" +
 			"See the [known limitations](https://glade.sh/guide/known-limitations) for a guide to current limits.\n\n",
