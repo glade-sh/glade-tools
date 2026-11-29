@@ -20,7 +20,7 @@
   "name": "core-runtime-apex-schema-tail-local-only-api67",
   "notes": "Exact-candidate executable local-runtime witness for Glade's Apex.EmptyStackException family and constructible Schema value. These shapes are not portable hosted anonymous Apex probes and earn zero Salesforce parity.",
   "profile": {
-    "candidateCommit": "7fb6a2b92bce2cc72dc0f21f629a5765fb0c75a7",
+    "candidateCommit": "8306d5e796df5c1749e7cacd4f176acfddd694a0",
     "candidateSha256": "3593f7e74722ff59b31e10234cf817bf44276a3f3bf69bdfab9ba0155e6699ec",
     "laneId": "runtime-conversion-apex-schema-tail-local-only-api67",
     "selectedRowCount": 7
