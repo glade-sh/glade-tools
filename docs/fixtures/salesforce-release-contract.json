@@ -375,7 +375,7 @@
         "https://help.salesforce.com/s/articleView?id=release-notes.rn_lwc_versioning.htm&language=en_US&release=262&type=5"
       ],
       "productTests": [
-        "internal/lwc/compile/compile_test.go:TestHTMLDetailsNameFollowsBundleAPIVersion"
+        "internal/lwc/compile/compile_test.go:TestHTMLDetailsNameAcceptedAcrossBundleAPIVersions"
       ]
     },
     {

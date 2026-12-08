@@ -1,5 +1,5 @@
 {
-  "gladeCommit": "8306d5e796df5c1749e7cacd4f176acfddd694a0",
+  "gladeCommit": "409d63226b72dcd88897cca5b01e6c6372f8482b",
   "rules": [
     {
       "id": "APEX-ABSTRACT-IMPLEMENTATION-MISSING-OVERRIDE",
