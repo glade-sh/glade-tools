@@ -61,6 +61,9 @@ class BenchmarkDiscoveryRoutes(unittest.TestCase):
             planner = glade / 'scripts/internal/cishard'
             planner.mkdir(parents=True)
             shutil.copyfile(Path(module) / 'scripts/internal/cishard/main.go', planner / 'main.go')
+            shard = glade / 'internal/testutil/testshard'
+            shard.mkdir(parents=True)
+            shutil.copyfile(Path(module) / 'internal/testutil/testshard/testshard.go', shard / 'testshard.go')
             for suffix, _ in PARALLEL.KINDS.values():
                 package = glade / suffix
                 package.mkdir(parents=True)
