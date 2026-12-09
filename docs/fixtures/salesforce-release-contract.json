@@ -501,14 +501,14 @@
       "axis": "endpoint",
       "kind": "retired",
       "outcome": "explicit-non-parity",
-      "until": "65.0",
+      "until": "60.0",
       "maturity": "ga",
       "sourceRefs": [
         "https://help.salesforce.com/s/articleView?id=000386929&language=en_US&type=1"
       ],
       "productTests": [
         "internal/server/server_test.go:TestToolingExecuteAnonymousRejectsEndpointOutsideSourceWindow",
-        "internal/server/soap_apex_test.go:TestSOAPApexExecuteAnonymousVersion60IsExplicitlyUnsupported"
+        "internal/server/soap_apex_test.go:TestSOAPApexExecuteAnonymousVersion60AcceptsSource"
       ]
     },
     {
