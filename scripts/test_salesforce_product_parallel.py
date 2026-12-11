@@ -24,6 +24,8 @@ elif args[0] == 'test' and '-c' in args:
     output.write_text('#!/usr/bin/env python3\nPACKAGE=' + repr(package) + '\n' + os.environ['FAKE_BINARY_SOURCE'])
     output.chmod(0o755)
 elif args[0] == 'test':
+    if os.environ.get('ARGS_LOG'):
+        with open(os.environ['ARGS_LOG'], 'a') as log: log.write(' '.join(args) + '\n')
     retry = any(a.startswith('-run=') for a in args)
     marker = pathlib.Path(os.environ['FLAKY_MARKER']) if os.environ.get('FLAKY_MARKER') else None
     for p in args:
@@ -291,6 +293,17 @@ class ParallelProductTests(unittest.TestCase):
         result = self.run_script('shard',self.glade,self.plan,shard['id'],out,passes=False)
         self.assertIn('failed again on retry', result.stdout)
         self.assertFalse((out / 'result.json').exists())
+
+    def test_packages_shards_run_go_test_with_the_120m_timeout(self):
+        shard = self.vm_shard()
+        log = self.root / 'go-args.log'
+        self.env['ARGS_LOG'] = str(log)
+        self.run_script('shard',self.glade,self.plan,shard['id'],self.results / 'timeout')
+        lines = [l for l in log.read_text().splitlines() if '-json' in l]
+        self.assertTrue(lines)
+        for line in lines:
+            self.assertIn('-timeout=120m', line)
+            self.assertNotIn('-timeout=60m', line)
 
     def test_untagged_failure_is_never_retried(self):
         shard = self.vm_shard()

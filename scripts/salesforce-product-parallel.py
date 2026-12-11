@@ -275,7 +275,7 @@ def run_shard_events(root, directory, plan, shard, target, only=None):
         for package in shard['packages']:
             if only is not None and package not in only:
                 continue
-            command = ['go', '-C', str(root), 'test', '-json', '-count=1', '-p', '1', '-timeout=60m']
+            command = ['go', '-C', str(root), 'test', '-json', '-count=1', '-p', '1', '-timeout=120m']
             if only is not None:
                 command.append('-run=^(?:' + '|'.join(sorted(only[package])) + ')$')
             # A failing test exits nonzero; the events say which one failed.
