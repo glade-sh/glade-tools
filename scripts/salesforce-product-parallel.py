@@ -210,7 +210,7 @@ def validate_events(path, shard, deferred=frozenset()):
             # except the deferred DataWeave tests above, which must carry their exact skip message.
             deferred_skip = (shard['kind'] == 'apextest' and actions == ['skip'] and name in deferred
                         and DEFERRED_DATAWEAVE_MESSAGE in ''.join(outputs.get(name, [])))
-            require(actions == ['pass'] or (shard['kind'] != 'apextest' and actions == ['skip']) or deferred_skip, 'invalid test terminal')
+            require(actions == ['pass'] or (shard['kind'] != 'apextest' and actions == ['skip']) or deferred_skip, f'invalid test terminal: {name} {actions}')
 
 
 # Tests that measure real time or CPU can fail on a shared runner without any

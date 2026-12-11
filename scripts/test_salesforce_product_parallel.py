@@ -158,7 +158,9 @@ class ParallelProductTests(unittest.TestCase):
         self.run_script('prepare',self.glade,self.plan)
         plan = json.loads((self.plan / 'parallel-plan.json').read_text())
         apex = next(s for s in plan['shards'] if s['kind']=='apextest' and 'Test03' in s['selection']['tests'])
-        self.run_script('shard',self.glade,self.plan,apex['id'],self.results / apex['id'],passes=False)
+        result = self.run_script('shard',self.glade,self.plan,apex['id'],self.results / apex['id'],passes=False)
+        # The rejection names the offending test and its terminal actions.
+        self.assertIn("invalid test terminal: Test03 ['skip']",result.stdout)
 
     def test_aggregate_missing_duplicate_failed_or_mismatched_shard_fails_closed(self):
         plan = self.execute_workers()
