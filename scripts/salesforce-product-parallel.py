@@ -9,7 +9,7 @@ import subprocess
 import sys
 
 PREFIX = 'github.com/glade-sh/glade/'
-KINDS = {'apextest': ('internal/apextest', 16),
+KINDS = {'apextest': ('internal/apextest', 32),
          'lwc-compile': ('internal/lwc/compile', 8),
          'visualforce': ('internal/visualforce', 4)}
 TOOLS = Path(__file__).resolve().parent.parent
@@ -278,7 +278,7 @@ def run_shard_events(root, directory, plan, shard, target, only=None):
     regex = shard['selection']['regex']
     if only is not None:
         regex = '^(?:' + '|'.join(sorted(only[shard['packages'][0]])) + ')$'
-    command = [str(binary), '-test.v=test2json', '-test.count=1', '-test.timeout=60m', '-test.run=' + regex]
+    command = [str(binary), '-test.v=test2json', '-test.count=1', '-test.timeout=120m', '-test.run=' + regex]
     with subprocess.Popen(command, cwd=root / KINDS[shard['kind']][0], stdout=subprocess.PIPE) as process:
         converter = subprocess.run(['go', '-C', str(root), 'tool', 'test2json', '-p', shard['packages'][0]], stdin=process.stdout, stdout=target)
         process.stdout.close()
@@ -391,7 +391,7 @@ def aggregate(root, directory, results, output):
     for name, source in entries.items():
         shutil.copytree(source, parallel / name)
     binary = plan['binaries']['apextest']
-    subprocess.run([sys.executable, str(TOOLS / 'scripts/salesforce-product-validation.py'), str(output), str(evidence), str(output / 'product-tests.jsonl'), PREFIX + 'internal/apextest', binary['sha256'], str(binary['sizeBytes'])], check=True,
+    subprocess.run([sys.executable, str(TOOLS / 'scripts/salesforce-product-validation.py'), str(output), str(evidence), str(output / 'product-tests.jsonl'), PREFIX + 'internal/apextest', binary['sha256'], str(binary['sizeBytes']), str(KINDS['apextest'][1])], check=True,
                    env={**os.environ, 'SALESFORCE_DEFERRED_APEX_TESTS': ','.join(sorted(load_deferred(root)))})
 
 

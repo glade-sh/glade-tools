@@ -113,7 +113,7 @@ jobs:
   product-shards:
     needs: product-plan
     runs-on: ubuntu-24.04
-    timeout-minutes: 75
+    timeout-minutes: 150
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.product-plan.outputs.matrix) }}

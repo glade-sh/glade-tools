@@ -63,10 +63,10 @@ FAKE_BINARY = r'''import json, os, pathlib, re, sys
 if os.environ.get('CHECK_PACKAGE_CWD'):
     assert pathlib.Path.cwd().as_posix().endswith(PACKAGE.split('/glade/', 1)[1]), 'wrong package working directory'
 if '-test.list' in sys.argv:
-    print('\n'.join('Test%02d'%i for i in range(16)))
+    print('\n'.join('Test%02d'%i for i in range(32)))
 else:
     regex = next(a.split('=',1)[1] for a in sys.argv if a.startswith('-test.run='))
-    for i in range(16):
+    for i in range(32):
         name = 'Test%02d'%i
         if re.search(regex,name):
             if os.environ.get('SKIP_TEST') == name:
@@ -111,7 +111,7 @@ class ParallelProductTests(unittest.TestCase):
     def execute_workers(self):
         self.run_script('prepare',self.glade,self.plan)
         plan = json.loads((self.plan / 'parallel-plan.json').read_text())
-        self.assertEqual(len([s for s in plan['shards'] if s['kind']=='apextest']),16)
+        self.assertEqual(len([s for s in plan['shards'] if s['kind']=='apextest']),32)
         self.assertEqual(len([s for s in plan['shards'] if s['kind']=='lwc-compile']),8)
         self.assertEqual(len([s for s in plan['shards'] if s['kind']=='visualforce']),4)
         owned = [p for s in plan['shards'] if s['kind']=='packages' for p in s['packages']]
@@ -127,12 +127,12 @@ class ParallelProductTests(unittest.TestCase):
         self.run_script('aggregate',self.glade,self.plan,self.results,out)
         summary = json.loads((out / 'product-test-evidence/validation.json').read_text())
         self.assertEqual(summary['status'],'pass')
-        self.assertEqual(summary['shardCount'],16)
+        self.assertEqual(summary['shardCount'],32)
         self.assertEqual(summary['nonApex']['packageCount'],6)
-        self.assertEqual(summary['union']['count'],16)
-        self.assertEqual(len(summary['artifacts']),54)
+        self.assertEqual(summary['union']['count'],32)
+        self.assertEqual(len(summary['artifacts']),102)
         self.assertFalse((out / 'product-test-evidence/apextest.test').exists())
-        self.assertEqual(len(plan['shards']),32)
+        self.assertEqual(len(plan['shards']),48)
 
 
     def commit_deferred_script(self, name):
