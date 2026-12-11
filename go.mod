@@ -1,6 +1,6 @@
 module github.com/glade-sh/glade/tools
 
-go 1.27.4
+go 1.27.5
 
 require (
 	github.com/glade-sh/glade v0.0.0
