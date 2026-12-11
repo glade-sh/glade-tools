@@ -297,7 +297,9 @@ class ParallelProductTests(unittest.TestCase):
         self.env['FLAKY_TEST'] = 'TestSomethingElse'
         self.env['FLAKY_MARKER'] = str(self.root / 'retried')
         out = self.results / 'untagged'
-        self.run_script('shard',self.glade,self.plan,shard['id'],out,passes=False)
+        result = self.run_script('shard',self.glade,self.plan,shard['id'],out,passes=False)
+        # The rejection names the package, test and action.
+        self.assertIn(PREFIX + 'internal/vm TestSomethingElse [fail]', result.stdout)
         self.assertFalse((self.root / 'retried').exists())
         self.assertFalse((out / 'result.json').exists())
 

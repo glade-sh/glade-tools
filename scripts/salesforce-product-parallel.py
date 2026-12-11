@@ -196,7 +196,7 @@ def validate_events(path, shard, deferred=frozenset()):
     for event in read_events(path):
         require(isinstance(event, dict) and event.get('Package') in shard['packages'], 'unexpected event package')
         package, name, action = event['Package'], event.get('Test'), event.get('Action')
-        require(action != 'fail', 'failed test event')
+        require(action != 'fail', f'failed test event: {package} {name or "(package)"} [{action}]')
         if name:
             require(isinstance(name, str), 'invalid test event')
             packages_with_tests.add(package)
@@ -321,7 +321,8 @@ def run_shard(root, directory, shard_id, output):
     failures = failed_tests(events)
     require(failures is not None, 'unreadable test events')
     if failures:
-        require(retryable(failures, shard, load_timing_retry()), 'failed test event')
+        require(retryable(failures, shard, load_timing_retry()),
+                'failed test event: ' + ', '.join(sorted(f'{package} {name} [fail]' for package, name in failures)))
         report_retry(failures, output)
         by_package = {}
         for package, name in failures:
