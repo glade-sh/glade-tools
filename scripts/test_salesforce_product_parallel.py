@@ -135,6 +135,32 @@ class ParallelProductTests(unittest.TestCase):
         self.assertEqual(len(plan['shards']),48)
 
 
+    def commit_deferred_script_via_variable(self, name, message='requires explicitly installed DataWeave toolchain'):
+        (self.glade / 'scripts').mkdir(exist_ok=True)
+        (self.glade / 'scripts/ci-go-test.sh').write_text(
+            'dataweave_home = (("GLADE_DATAWEAVE_APEX_TEST_HOME",), "%s")\n'
+            '    (module + "/internal/apextest", "%s"): dataweave_home,\n' % (message, name))
+        subprocess.run(['git','-C',str(self.glade),'add','.'],check=True)
+        subprocess.run(['git','-C',str(self.glade),'-c','user.name=Test','-c','user.email=test@example.com','commit','-qm','deferred'],check=True)
+
+    def test_deferred_entries_referencing_the_dataweave_home_variable_are_accepted(self):
+        self.commit_deferred_script_via_variable('Test03')
+        self.env['SKIP_TEST'] = 'Test03'
+        self.env.pop('GLADE_DATAWEAVE_APEX_TEST_HOME', None)
+        self.execute_workers()
+        out = self.root / 'out'
+        self.run_script('aggregate',self.glade,self.plan,self.results,out)
+        self.assertEqual(json.loads((out / 'product-test-evidence/validation.json').read_text())['status'],'pass')
+
+    def test_variable_entries_with_a_different_declared_message_are_not_accepted(self):
+        self.commit_deferred_script_via_variable('Test03', 'some other reason')
+        self.env['SKIP_TEST'] = 'Test03'
+        self.env.pop('GLADE_DATAWEAVE_APEX_TEST_HOME', None)
+        self.run_script('prepare',self.glade,self.plan)
+        plan = json.loads((self.plan / 'parallel-plan.json').read_text())
+        apex = next(s for s in plan['shards'] if s['kind']=='apextest' and 'Test03' in s['selection']['tests'])
+        self.run_script('shard',self.glade,self.plan,apex['id'],self.results / apex['id'],passes=False)
+
     def commit_deferred_script(self, name):
         (self.glade / 'scripts').mkdir(exist_ok=True)
         (self.glade / 'scripts/ci-go-test.sh').write_text(

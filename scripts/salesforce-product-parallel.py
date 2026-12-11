@@ -169,6 +169,10 @@ def read_events(path):
 DEFERRED_DATAWEAVE_MESSAGE = 'requires explicitly installed DataWeave toolchain'
 DEFERRED_ENTRY = re.compile(
     r'\(module \+ "/internal/apextest", "(Test\w+)"\): \(\("GLADE_DATAWEAVE_APEX_TEST_HOME",\), "' + re.escape(DEFERRED_DATAWEAVE_MESSAGE) + r'"\)')
+# Since v0.4.2 the script names the tuple once (dataweave_home) and entries reference it.
+DEFERRED_HOME_DEFINITION = re.compile(
+    r'^dataweave_home = \(\("GLADE_DATAWEAVE_APEX_TEST_HOME",\), "' + re.escape(DEFERRED_DATAWEAVE_MESSAGE) + r'"\)$', re.M)
+DEFERRED_HOME_ENTRY = re.compile(r'\(module \+ "/internal/apextest", "(Test\w+)"\): dataweave_home,')
 
 
 def load_deferred(root):
@@ -177,7 +181,11 @@ def load_deferred(root):
     script = Path(root) / 'scripts' / 'ci-go-test.sh'
     if not script.is_file():
         return frozenset()
-    return frozenset(DEFERRED_ENTRY.findall(script.read_text(encoding='utf-8')))
+    text = script.read_text(encoding='utf-8')
+    names = set(DEFERRED_ENTRY.findall(text))
+    if DEFERRED_HOME_DEFINITION.search(text):  # only the exact declared tuple and message
+        names.update(DEFERRED_HOME_ENTRY.findall(text))
+    return frozenset(names)
 
 
 def validate_events(path, shard, deferred=frozenset()):
