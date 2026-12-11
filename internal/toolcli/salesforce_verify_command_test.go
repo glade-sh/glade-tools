@@ -163,6 +163,11 @@ type productTestExecutionFixture struct {
 
 func writeProductTestExecutionFixture(t *testing.T, root, commit, action string) productTestExecutionFixture {
 	t.Helper()
+	return writeProductTestExecutionFixtureShards(t, root, commit, action, 16)
+}
+
+func writeProductTestExecutionFixtureShards(t *testing.T, root, commit, action string, shardCount int) productTestExecutionFixture {
+	t.Helper()
 	const apexPackage = "github.com/glade-sh/glade/internal/apextest"
 	deferredApexSkip := action == "apex-deferred-skip" || action == "apex-undeclared-skip"
 	deferredMessage := "requires explicitly installed DataWeave toolchain"
@@ -201,9 +206,9 @@ func writeProductTestExecutionFixture(t *testing.T, root, commit, action string)
 	}
 	nonApexEventsSHA := writeArtifact(nonApexEventsPath, nonApexEvents)
 
-	names := make([]string, 16)
-	planShards := make([]map[string]any, 16)
-	shardSummaries := make([]map[string]any, 16)
+	names := make([]string, shardCount)
+	planShards := make([]map[string]any, shardCount)
+	shardSummaries := make([]map[string]any, shardCount)
 	combined := append([]byte(nil), nonApexEvents...)
 	for index := range names {
 		name := fmt.Sprintf("Test%02d", index)
@@ -242,13 +247,13 @@ func writeProductTestExecutionFixture(t *testing.T, root, commit, action string)
 	}
 	eventsSHA := fmt.Sprintf("%x", sha256.Sum256(combined))
 	validation := map[string]any{
-		"schemaVersion": 1, "status": "pass", "shardCount": 16,
+		"schemaVersion": 1, "status": "pass", "shardCount": shardCount,
 		"nonApex":        map[string]any{"packageCount": 1, "allPackagesPath": allPackagesPath, "allPackagesSHA256": allPackagesSHA, "packagesPath": packagesPath, "packagesSHA256": packagesSHA, "eventsPath": nonApexEventsPath, "eventsSHA256": nonApexEventsSHA},
 		"apexTestBinary": map[string]any{"sha256": strings.Repeat("a", 64), "sizeBytes": 1, "removed": true},
-		"apexDiscovery":  map[string]any{"path": "product-test-evidence/apextest-discovery.txt", "count": 16, "sha256": discoverySHA},
+		"apexDiscovery":  map[string]any{"path": "product-test-evidence/apextest-discovery.txt", "count": shardCount, "sha256": discoverySHA},
 		"apexPlan":       map[string]any{"path": "product-test-evidence/apextest-plan.json", "sha256": planSHA},
 		"shards":         shardSummaries,
-		"union":          map[string]any{"valid": true, "count": 16, "namesSHA256": discoverySHA},
+		"union":          map[string]any{"valid": true, "count": shardCount, "namesSHA256": discoverySHA},
 		"artifacts":      artifacts,
 		"testEvents":     map[string]any{"path": "product-tests.jsonl", "sha256": eventsSHA},
 	}
@@ -1044,11 +1049,11 @@ func TestRunCompilerSectionPreservesPartialSalesforceResultsWithoutOracleDrift(t
 	deps := toRealDeps(allPassDeps())
 	deps.runSFCompiler = func(context.Context, string, []apexrules.Rule) (map[string]apexrules.SalesforceResult, error) {
 		return map[string]apexrules.SalesforceResult{
-				"APEX-RULE-001": {Outcome: apexrules.OutcomeAccept},
-			}, &apexrules.SalesforceOperationalError{Diagnostic: apexrules.SalesforceOperationalDiagnostic{
-				RuleOrdinal: 2, RuleID: "APEX-RULE-002", Stage: "probe-post", APIVersion: 67,
-				FailureKind: "exit", ExitCode: 1, ErrorCodes: []string{"SERVER_UNAVAILABLE"}, ResponseSHA256: strings.Repeat("a", 64),
-			}}
+			"APEX-RULE-001": {Outcome: apexrules.OutcomeAccept},
+		}, &apexrules.SalesforceOperationalError{Diagnostic: apexrules.SalesforceOperationalDiagnostic{
+			RuleOrdinal: 2, RuleID: "APEX-RULE-002", Stage: "probe-post", APIVersion: 67,
+			FailureKind: "exit", ExitCode: 1, ErrorCodes: []string{"SERVER_UNAVAILABLE"}, ResponseSHA256: strings.Repeat("a", 64),
+		}}
 	}
 	section := runCompilerSection(context.Background(), salesforceVerifyOptions{
 		Catalog:   makeCatalog(t, dir),
@@ -2681,4 +2686,43 @@ func TestLoadProductTestEvidenceAcceptsOnlyDeclaredDeferredApexSkips(t *testing.
 			t.Fatal("a configured toolchain must execute the deferred tests")
 		}
 	})
+}
+
+func TestLoadProductTestEvidenceDerivesApexShardCountFromThePlan(t *testing.T) {
+	root := t.TempDir()
+	if err := os.WriteFile(filepath.Join(root, "go.mod"), []byte("module example.test/glade\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	testDir := filepath.Join(root, "internal", "demo")
+	if err := os.MkdirAll(testDir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(testDir, "demo_test.go"), []byte("package demo\nimport \"testing\"\nfunc TestVersion(t *testing.T) {}\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	commit := strings.Repeat("a", 40)
+	for _, count := range []int{16, 32} {
+		fixture := writeProductTestExecutionFixtureShards(t, root, commit, "pass", count)
+		if _, err := loadProductTestEvidence(fixture.proofPath, root, commit); err != nil {
+			t.Fatalf("%d-shard evidence rejected: %v", count, err)
+		}
+	}
+	fixture := writeProductTestExecutionFixtureShards(t, root, commit, "pass", 32)
+	for name, mutate := range map[string]func(map[string]any){
+		"count disagrees with shard summaries": func(value map[string]any) { value["shardCount"] = float64(16) },
+		"count disagrees with plan": func(value map[string]any) {
+			value["shards"] = value["shards"].([]any)[:31]
+			value["shardCount"] = float64(31)
+		},
+		"zero shards": func(value map[string]any) { value["shards"] = []any{}; value["shardCount"] = float64(0) },
+	} {
+		t.Run(name, func(t *testing.T) {
+			validation := cloneProductTestValidation(t, fixture.validation)
+			mutate(validation)
+			badProofPath := rewriteProductTestExecutionProof(t, fixture, validation, "bad-count-proof.json")
+			if _, err := loadProductTestEvidence(badProofPath, root, commit); err == nil {
+				t.Fatal("loader accepted inconsistent shard count")
+			}
+		})
+	}
 }

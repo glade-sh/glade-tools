@@ -1315,7 +1315,7 @@ func loadProductTestEvidence(proofPath, gladeRoot, gladeCommit string) (productT
 
 func validateProductTestExecutionEvidence(execution productTestExecutionEvidence, proofDir string, proof productVersionProof, deferred map[string]bool) error {
 	const apexPackage = "github.com/glade-sh/glade/internal/apextest"
-	if execution.SchemaVersion != 1 || execution.Status != "pass" || execution.ShardCount != 16 || len(execution.Shards) != 16 {
+	if execution.SchemaVersion != 1 || execution.Status != "pass" || execution.ShardCount < 1 || len(execution.Shards) != execution.ShardCount {
 		return fmt.Errorf("execution evidence identity or shard count mismatch")
 	}
 	if execution.TestEvents.Path != proof.TestEvents || execution.TestEvents.SHA256 != proof.TestEventsSHA256 {
@@ -1457,7 +1457,7 @@ func validateProductTestExecutionEvidence(execution productTestExecutionEvidence
 	if err := readExactJSONFile(paths[execution.ApexPlan.Path], &plan); err != nil {
 		return fmt.Errorf("execution evidence plan: %w", err)
 	}
-	if plan.Version != 1 || plan.Package != apexPackage || len(plan.Shards) != 16 {
+	if plan.Version != 1 || plan.Package != apexPackage || len(plan.Shards) != execution.ShardCount {
 		return fmt.Errorf("execution evidence plan identity is invalid")
 	}
 	union := make([]string, 0, len(discovery))
