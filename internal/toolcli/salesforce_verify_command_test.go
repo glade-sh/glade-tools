@@ -163,6 +163,11 @@ type productTestExecutionFixture struct {
 
 func writeProductTestExecutionFixture(t *testing.T, root, commit, action string) productTestExecutionFixture {
 	t.Helper()
+	return writeProductTestExecutionFixtureShards(t, root, commit, action, 16)
+}
+
+func writeProductTestExecutionFixtureShards(t *testing.T, root, commit, action string, shardCount int) productTestExecutionFixture {
+	t.Helper()
 	const apexPackage = "github.com/glade-sh/glade/internal/apextest"
 	deferredApexSkip := action == "apex-deferred-skip" || action == "apex-undeclared-skip"
 	deferredMessage := "requires explicitly installed DataWeave toolchain"
@@ -201,9 +206,9 @@ func writeProductTestExecutionFixture(t *testing.T, root, commit, action string)
 	}
 	nonApexEventsSHA := writeArtifact(nonApexEventsPath, nonApexEvents)
 
-	names := make([]string, 16)
-	planShards := make([]map[string]any, 16)
-	shardSummaries := make([]map[string]any, 16)
+	names := make([]string, shardCount)
+	planShards := make([]map[string]any, shardCount)
+	shardSummaries := make([]map[string]any, shardCount)
 	combined := append([]byte(nil), nonApexEvents...)
 	for index := range names {
 		name := fmt.Sprintf("Test%02d", index)
@@ -242,13 +247,13 @@ func writeProductTestExecutionFixture(t *testing.T, root, commit, action string)
 	}
 	eventsSHA := fmt.Sprintf("%x", sha256.Sum256(combined))
 	validation := map[string]any{
-		"schemaVersion": 1, "status": "pass", "shardCount": 16,
+		"schemaVersion": 1, "status": "pass", "shardCount": shardCount,
 		"nonApex":        map[string]any{"packageCount": 1, "allPackagesPath": allPackagesPath, "allPackagesSHA256": allPackagesSHA, "packagesPath": packagesPath, "packagesSHA256": packagesSHA, "eventsPath": nonApexEventsPath, "eventsSHA256": nonApexEventsSHA},
 		"apexTestBinary": map[string]any{"sha256": strings.Repeat("a", 64), "sizeBytes": 1, "removed": true},
-		"apexDiscovery":  map[string]any{"path": "product-test-evidence/apextest-discovery.txt", "count": 16, "sha256": discoverySHA},
+		"apexDiscovery":  map[string]any{"path": "product-test-evidence/apextest-discovery.txt", "count": shardCount, "sha256": discoverySHA},
 		"apexPlan":       map[string]any{"path": "product-test-evidence/apextest-plan.json", "sha256": planSHA},
 		"shards":         shardSummaries,
-		"union":          map[string]any{"valid": true, "count": 16, "namesSHA256": discoverySHA},
+		"union":          map[string]any{"valid": true, "count": shardCount, "namesSHA256": discoverySHA},
 		"artifacts":      artifacts,
 		"testEvents":     map[string]any{"path": "product-tests.jsonl", "sha256": eventsSHA},
 	}
@@ -1044,11 +1049,11 @@ func TestRunCompilerSectionPreservesPartialSalesforceResultsWithoutOracleDrift(t
 	deps := toRealDeps(allPassDeps())
 	deps.runSFCompiler = func(context.Context, string, []apexrules.Rule) (map[string]apexrules.SalesforceResult, error) {
 		return map[string]apexrules.SalesforceResult{
-				"APEX-RULE-001": {Outcome: apexrules.OutcomeAccept},
-			}, &apexrules.SalesforceOperationalError{Diagnostic: apexrules.SalesforceOperationalDiagnostic{
-				RuleOrdinal: 2, RuleID: "APEX-RULE-002", Stage: "probe-post", APIVersion: 67,
-				FailureKind: "exit", ExitCode: 1, ErrorCodes: []string{"SERVER_UNAVAILABLE"}, ResponseSHA256: strings.Repeat("a", 64),
-			}}
+			"APEX-RULE-001": {Outcome: apexrules.OutcomeAccept},
+		}, &apexrules.SalesforceOperationalError{Diagnostic: apexrules.SalesforceOperationalDiagnostic{
+			RuleOrdinal: 2, RuleID: "APEX-RULE-002", Stage: "probe-post", APIVersion: 67,
+			FailureKind: "exit", ExitCode: 1, ErrorCodes: []string{"SERVER_UNAVAILABLE"}, ResponseSHA256: strings.Repeat("a", 64),
+		}}
 	}
 	section := runCompilerSection(context.Background(), salesforceVerifyOptions{
 		Catalog:   makeCatalog(t, dir),
@@ -2645,6 +2650,11 @@ func TestLoadProductTestEvidenceAcceptsOnlyDeclaredDeferredApexSkips(t *testing.
 				t.Fatal(err)
 			}
 			entry := "    (module + \"/internal/apextest\", \"" + declared + "\"): ((\"GLADE_DATAWEAVE_APEX_TEST_HOME\",), \"requires explicitly installed DataWeave toolchain\"),\n"
+			if name, ok := strings.CutPrefix(declared, "var:"); ok {
+				entry = "dataweave_home = ((\"GLADE_DATAWEAVE_APEX_TEST_HOME\",), \"requires explicitly installed DataWeave toolchain\")\n    (module + \"/internal/apextest\", \"" + name + "\"): dataweave_home,\n"
+			} else if name, ok := strings.CutPrefix(declared, "varbad:"); ok {
+				entry = "dataweave_home = ((\"GLADE_DATAWEAVE_APEX_TEST_HOME\",), \"some other reason\")\n    (module + \"/internal/apextest\", \"" + name + "\"): dataweave_home,\n"
+			}
 			if err := os.WriteFile(filepath.Join(root, "scripts", "ci-go-test.sh"), []byte(entry), 0o600); err != nil {
 				t.Fatal(err)
 			}
@@ -2660,6 +2670,18 @@ func TestLoadProductTestEvidenceAcceptsOnlyDeclaredDeferredApexSkips(t *testing.
 		}
 		if evidence.passes["github.com/glade-sh/glade/internal/apextest\x00Test03"] {
 			t.Fatal("a deferred skip must not be recorded as a pass")
+		}
+	})
+	t.Run("declared through the dataweave_home variable", func(t *testing.T) {
+		root, fixture := setup(t, "var:Test03")
+		if _, err := loadProductTestEvidence(fixture.proofPath, root, commit); err != nil {
+			t.Fatal(err)
+		}
+	})
+	t.Run("variable with a different declared message", func(t *testing.T) {
+		root, fixture := setup(t, "varbad:Test03")
+		if _, err := loadProductTestEvidence(fixture.proofPath, root, commit); err == nil {
+			t.Fatal("a variable entry with another message was accepted")
 		}
 	})
 	t.Run("undeclared", func(t *testing.T) {
@@ -2681,4 +2703,111 @@ func TestLoadProductTestEvidenceAcceptsOnlyDeclaredDeferredApexSkips(t *testing.
 			t.Fatal("a configured toolchain must execute the deferred tests")
 		}
 	})
+}
+
+func TestLoadProductTestEvidenceDerivesApexShardCountFromThePlan(t *testing.T) {
+	root := t.TempDir()
+	if err := os.WriteFile(filepath.Join(root, "go.mod"), []byte("module example.test/glade\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	testDir := filepath.Join(root, "internal", "demo")
+	if err := os.MkdirAll(testDir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(testDir, "demo_test.go"), []byte("package demo\nimport \"testing\"\nfunc TestVersion(t *testing.T) {}\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	commit := strings.Repeat("a", 40)
+	for _, count := range []int{16, 32} {
+		fixture := writeProductTestExecutionFixtureShards(t, root, commit, "pass", count)
+		if _, err := loadProductTestEvidence(fixture.proofPath, root, commit); err != nil {
+			t.Fatalf("%d-shard evidence rejected: %v", count, err)
+		}
+	}
+	fixture := writeProductTestExecutionFixtureShards(t, root, commit, "pass", 32)
+	for name, mutate := range map[string]func(map[string]any){
+		"count disagrees with shard summaries": func(value map[string]any) { value["shardCount"] = float64(16) },
+		"count disagrees with plan": func(value map[string]any) {
+			value["shards"] = value["shards"].([]any)[:31]
+			value["shardCount"] = float64(31)
+		},
+		"zero shards": func(value map[string]any) { value["shards"] = []any{}; value["shardCount"] = float64(0) },
+	} {
+		t.Run(name, func(t *testing.T) {
+			validation := cloneProductTestValidation(t, fixture.validation)
+			mutate(validation)
+			badProofPath := rewriteProductTestExecutionProof(t, fixture, validation, "bad-count-proof.json")
+			if _, err := loadProductTestEvidence(badProofPath, root, commit); err == nil {
+				t.Fatal("loader accepted inconsistent shard count")
+			}
+		})
+	}
+}
+
+func TestVerifyFailureSummaryNamesFailingSectionsWithoutObservations(t *testing.T) {
+	report := verifyReport{
+		Status: "fail",
+		Runtime: verifySection{Status: "fail", Summary: verifySummary{Required: 3, Pass: 1, Fail: 1, Inconclusive: 1}, Cases: []verifyCase{
+			{ID: "case-ok", Status: "pass"},
+			{ID: "case-bad", Status: "fail", SalesforceObservation: "org 00D000000000000 user@example.com"},
+			{ID: "case-unknown", Status: "inconclusive"},
+		}},
+		Compiler:  verifySection{Status: "pass"},
+		Lifecycle: verifySection{Status: "fail", OperationalFailure: &apexrules.SalesforceOperationalDiagnostic{RuleID: "r1", Stage: "compile", FailureKind: "timeout", ExitCode: 1, TimedOut: true}},
+	}
+	got := verifyFailureSummary(report)
+	for _, want := range []string{"runtime fail", "case-bad:fail", "case-unknown:inconclusive", "lifecycle fail", "timedOut=true", "kind=timeout"} {
+		if !strings.Contains(got, want) {
+			t.Fatalf("summary %q is missing %q", got, want)
+		}
+	}
+	for _, banned := range []string{"case-ok", "00D", "example.com", "compiler"} {
+		if strings.Contains(got, banned) {
+			t.Fatalf("summary %q must not contain %q", got, banned)
+		}
+	}
+}
+
+func TestReportLifecycleFailureNamesTheStageAndScrubsOrgDetails(t *testing.T) {
+	var out bytes.Buffer
+	previous := lifecycleDiagnostics
+	lifecycleDiagnostics = &out
+	defer func() { lifecycleDiagnostics = previous }()
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	err := fmt.Errorf("deploy to test-abc@example.org at https://acme.my.salesforce.com/services failed for 00D5g000001AbCdEAK: exit 1")
+	reportLifecycleFailure(ctx, "salesforce project run", err)
+	got := out.String()
+	for _, want := range []string{"lifecycle salesforce project run failed", "context canceled", "exit 1", "<user>", "<url>", "<id>"} {
+		if !strings.Contains(got, want) {
+			t.Fatalf("diagnostic %q is missing %q", got, want)
+		}
+	}
+	for _, banned := range []string{"example.org", "salesforce.com", "00D5g"} {
+		if strings.Contains(got, banned) {
+			t.Fatalf("diagnostic %q leaks %q", got, banned)
+		}
+	}
+	if len(sanitizeLifecycleDiagnostic(strings.Repeat("x ", 2000))) > maxLifecycleDiagnostic+3 {
+		t.Fatal("diagnostic is not bounded")
+	}
+}
+
+func TestSanitizeLifecycleDiagnosticRedactsAnyIDShapeHostsAndOrgFlags(t *testing.T) {
+	text := "ids a0X5g00000AbCdE a0X5g00000AbCdEAAZ 00D5g000001AbCdEAK 005xx0000012345AAA 001abcdefghijkl; " +
+		"host acme-dev.my.salesforce.com and acme.lightning.force.com; sf apex run test --target-org my-alias-1 -o other-alias --targetusername=ci@example.org"
+	got := sanitizeLifecycleDiagnostic(text)
+	for _, banned := range []string{"a0X5g", "00D5g", "005xx", "001abc", "acme", "salesforce.com", "force.com", "my-alias-1", "other-alias", "example.org"} {
+		if strings.Contains(got, banned) {
+			t.Fatalf("sanitized %q still contains %q", got, banned)
+		}
+	}
+	for _, want := range []string{"<id>", "<host>", "--target-org <org>", "-o <org>"} {
+		if !strings.Contains(got, want) {
+			t.Fatalf("sanitized %q is missing %q", got, want)
+		}
+	}
+	if got := sanitizeLifecycleDiagnostic("glade-incomplete-output exit 1"); got != "glade-incomplete-output exit 1" {
+		t.Fatalf("plain text changed: %q", got)
+	}
 }

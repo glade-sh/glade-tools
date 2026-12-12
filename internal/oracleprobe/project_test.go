@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"os"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -314,7 +315,8 @@ func TestProjectOracleLifecycleGladeProjectArgs(t *testing.T) {
 	if c.Name != "/glade" {
 		t.Errorf("Name = %q", c.Name)
 	}
-	if len(c.Args) != 4 || c.Args[0] != "test" || c.Args[1] != "--project" || c.Args[2] != "/proj" || c.Args[3] != "--json" {
+	want := []string{"test", "--project", "/proj", "--json", "--synchronous", "--code-coverage"}
+	if !slices.Equal(c.Args, want) {
 		t.Errorf("Args = %v", c.Args)
 	}
 	for _, a := range c.Args {
@@ -502,13 +504,13 @@ func TestProjectOracleLifecycleInconclusiveTable(t *testing.T) {
 	cases := ProjectOracleCases()
 
 	tests := []struct {
-		name     string
-		fake     *fakeProjectRunnerSeq
-		wantErr  string
+		name    string
+		fake    *fakeProjectRunnerSeq
+		wantErr string
 	}{
-		{"deploy process fail",   &fakeProjectRunnerSeq{deploy: fakeProjectOutput{err: errors.New("exec: sf: not found")}}, "deploy-failed"},
+		{"deploy process fail", &fakeProjectRunnerSeq{deploy: fakeProjectOutput{err: errors.New("exec: sf: not found")}}, "deploy-failed"},
 		{"deploy JSON malformed", &fakeProjectRunnerSeq{deploy: fakeProjectOutput{out: []byte("not json")}}, "deploy-malformed"},
-		{"deploy non-Succeeded",  &fakeProjectRunnerSeq{deploy: fakeProjectOutput{out: sfDeployFailJSON()}}, "deploy-failed"},
+		{"deploy non-Succeeded", &fakeProjectRunnerSeq{deploy: fakeProjectOutput{out: sfDeployFailJSON()}}, "deploy-failed"},
 		{"test process fail + bad output", &fakeProjectRunnerSeq{
 			deploy: fakeProjectOutput{out: sfDeploySuccessJSON()},
 			test:   fakeProjectOutput{err: errors.New("exec: sf: not found"), out: []byte("not json")},

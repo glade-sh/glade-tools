@@ -245,14 +245,14 @@ type gladeTestJSON struct {
 	Status   string `json:"status"`
 	ExitCode int    `json:"exitCode"`
 	Summary  struct {
-		Total          int `json:"total"`
-		Passed         int `json:"passed"`
-		Failed         int `json:"failed"`
-		Skipped        int `json:"skipped"`
-		CompileErrors  int `json:"compileErrors"`
-		RuntimeErrors  int `json:"runtimeErrors"`
-		Unsupported    int `json:"unsupported"`
-		Errors         int `json:"errors"`
+		Total         int `json:"total"`
+		Passed        int `json:"passed"`
+		Failed        int `json:"failed"`
+		Skipped       int `json:"skipped"`
+		CompileErrors int `json:"compileErrors"`
+		RuntimeErrors int `json:"runtimeErrors"`
+		Unsupported   int `json:"unsupported"`
+		Errors        int `json:"errors"`
 	} `json:"summary"`
 	Tests []struct {
 		ClassName  string `json:"className"`
@@ -280,7 +280,11 @@ func RunGladeProject(ctx context.Context, runner CmdRunner, opts GladeProjectOpt
 		return Report{}, fmt.Errorf("glade-timeout")
 	}
 
-	args := []string{"test", "--project", opts.ProjectDir, "--json"}
+	// The Salesforce side runs `sf apex run test --synchronous`, whose results exclude the
+	// @TestSetup method. Glade's default (asynchronous) report counts it as a test, which made
+	// the lifecycle comparison "incomplete"; --synchronous (which needs --code-coverage)
+	// reports as a synchronous run does.
+	args := []string{"test", "--project", opts.ProjectDir, "--json", "--synchronous", "--code-coverage"}
 	out, cmdErr := runner.RunContext(ctx, opts.GladeBin, args...)
 
 	results, parseErr := normalizeGladeTests(out, cases)

@@ -24,6 +24,8 @@ elif args[0] == 'test' and '-c' in args:
     output.write_text('#!/usr/bin/env python3\nPACKAGE=' + repr(package) + '\n' + os.environ['FAKE_BINARY_SOURCE'])
     output.chmod(0o755)
 elif args[0] == 'test':
+    if os.environ.get('ARGS_LOG'):
+        with open(os.environ['ARGS_LOG'], 'a') as log: log.write(' '.join(args) + '\n')
     retry = any(a.startswith('-run=') for a in args)
     marker = pathlib.Path(os.environ['FLAKY_MARKER']) if os.environ.get('FLAKY_MARKER') else None
     for p in args:
@@ -63,10 +65,10 @@ FAKE_BINARY = r'''import json, os, pathlib, re, sys
 if os.environ.get('CHECK_PACKAGE_CWD'):
     assert pathlib.Path.cwd().as_posix().endswith(PACKAGE.split('/glade/', 1)[1]), 'wrong package working directory'
 if '-test.list' in sys.argv:
-    print('\n'.join('Test%02d'%i for i in range(16)))
+    print('\n'.join('Test%02d'%i for i in range(32)))
 else:
     regex = next(a.split('=',1)[1] for a in sys.argv if a.startswith('-test.run='))
-    for i in range(16):
+    for i in range(32):
         name = 'Test%02d'%i
         if re.search(regex,name):
             if os.environ.get('SKIP_TEST') == name:
@@ -111,7 +113,7 @@ class ParallelProductTests(unittest.TestCase):
     def execute_workers(self):
         self.run_script('prepare',self.glade,self.plan)
         plan = json.loads((self.plan / 'parallel-plan.json').read_text())
-        self.assertEqual(len([s for s in plan['shards'] if s['kind']=='apextest']),16)
+        self.assertEqual(len([s for s in plan['shards'] if s['kind']=='apextest']),32)
         self.assertEqual(len([s for s in plan['shards'] if s['kind']=='lwc-compile']),8)
         self.assertEqual(len([s for s in plan['shards'] if s['kind']=='visualforce']),4)
         owned = [p for s in plan['shards'] if s['kind']=='packages' for p in s['packages']]
@@ -127,13 +129,39 @@ class ParallelProductTests(unittest.TestCase):
         self.run_script('aggregate',self.glade,self.plan,self.results,out)
         summary = json.loads((out / 'product-test-evidence/validation.json').read_text())
         self.assertEqual(summary['status'],'pass')
-        self.assertEqual(summary['shardCount'],16)
+        self.assertEqual(summary['shardCount'],32)
         self.assertEqual(summary['nonApex']['packageCount'],6)
-        self.assertEqual(summary['union']['count'],16)
-        self.assertEqual(len(summary['artifacts']),54)
+        self.assertEqual(summary['union']['count'],32)
+        self.assertEqual(len(summary['artifacts']),102)
         self.assertFalse((out / 'product-test-evidence/apextest.test').exists())
-        self.assertEqual(len(plan['shards']),32)
+        self.assertEqual(len(plan['shards']),48)
 
+
+    def commit_deferred_script_via_variable(self, name, message='requires explicitly installed DataWeave toolchain'):
+        (self.glade / 'scripts').mkdir(exist_ok=True)
+        (self.glade / 'scripts/ci-go-test.sh').write_text(
+            'dataweave_home = (("GLADE_DATAWEAVE_APEX_TEST_HOME",), "%s")\n'
+            '    (module + "/internal/apextest", "%s"): dataweave_home,\n' % (message, name))
+        subprocess.run(['git','-C',str(self.glade),'add','.'],check=True)
+        subprocess.run(['git','-C',str(self.glade),'-c','user.name=Test','-c','user.email=test@example.com','commit','-qm','deferred'],check=True)
+
+    def test_deferred_entries_referencing_the_dataweave_home_variable_are_accepted(self):
+        self.commit_deferred_script_via_variable('Test03')
+        self.env['SKIP_TEST'] = 'Test03'
+        self.env.pop('GLADE_DATAWEAVE_APEX_TEST_HOME', None)
+        self.execute_workers()
+        out = self.root / 'out'
+        self.run_script('aggregate',self.glade,self.plan,self.results,out)
+        self.assertEqual(json.loads((out / 'product-test-evidence/validation.json').read_text())['status'],'pass')
+
+    def test_variable_entries_with_a_different_declared_message_are_not_accepted(self):
+        self.commit_deferred_script_via_variable('Test03', 'some other reason')
+        self.env['SKIP_TEST'] = 'Test03'
+        self.env.pop('GLADE_DATAWEAVE_APEX_TEST_HOME', None)
+        self.run_script('prepare',self.glade,self.plan)
+        plan = json.loads((self.plan / 'parallel-plan.json').read_text())
+        apex = next(s for s in plan['shards'] if s['kind']=='apextest' and 'Test03' in s['selection']['tests'])
+        self.run_script('shard',self.glade,self.plan,apex['id'],self.results / apex['id'],passes=False)
 
     def commit_deferred_script(self, name):
         (self.glade / 'scripts').mkdir(exist_ok=True)
@@ -158,7 +186,9 @@ class ParallelProductTests(unittest.TestCase):
         self.run_script('prepare',self.glade,self.plan)
         plan = json.loads((self.plan / 'parallel-plan.json').read_text())
         apex = next(s for s in plan['shards'] if s['kind']=='apextest' and 'Test03' in s['selection']['tests'])
-        self.run_script('shard',self.glade,self.plan,apex['id'],self.results / apex['id'],passes=False)
+        result = self.run_script('shard',self.glade,self.plan,apex['id'],self.results / apex['id'],passes=False)
+        # The rejection names the offending test and its terminal actions.
+        self.assertIn("invalid test terminal: Test03 ['skip']",result.stdout)
 
     def test_aggregate_missing_duplicate_failed_or_mismatched_shard_fails_closed(self):
         plan = self.execute_workers()
@@ -264,12 +294,25 @@ class ParallelProductTests(unittest.TestCase):
         self.assertIn('failed again on retry', result.stdout)
         self.assertFalse((out / 'result.json').exists())
 
+    def test_packages_shards_run_go_test_with_the_120m_timeout(self):
+        shard = self.vm_shard()
+        log = self.root / 'go-args.log'
+        self.env['ARGS_LOG'] = str(log)
+        self.run_script('shard',self.glade,self.plan,shard['id'],self.results / 'timeout')
+        lines = [l for l in log.read_text().splitlines() if '-json' in l]
+        self.assertTrue(lines)
+        for line in lines:
+            self.assertIn('-timeout=120m', line)
+            self.assertNotIn('-timeout=60m', line)
+
     def test_untagged_failure_is_never_retried(self):
         shard = self.vm_shard()
         self.env['FLAKY_TEST'] = 'TestSomethingElse'
         self.env['FLAKY_MARKER'] = str(self.root / 'retried')
         out = self.results / 'untagged'
-        self.run_script('shard',self.glade,self.plan,shard['id'],out,passes=False)
+        result = self.run_script('shard',self.glade,self.plan,shard['id'],out,passes=False)
+        # The rejection names the package, test and action.
+        self.assertIn(PREFIX + 'internal/vm TestSomethingElse [fail]', result.stdout)
         self.assertFalse((self.root / 'retried').exists())
         self.assertFalse((out / 'result.json').exists())
 

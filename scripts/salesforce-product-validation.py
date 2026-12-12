@@ -1,6 +1,8 @@
 import hashlib, json, os, sys, tempfile
 
-out_dir, evidence, events_path, apex_package, binary_sha, binary_size_text = sys.argv[1:]
+out_dir, evidence, events_path, apex_package, binary_sha, binary_size_text = sys.argv[1:7]
+# Expected Apex shard count: the serial wrapper uses 16; the parallel plan passes its own.
+SHARD_COUNT = int(sys.argv[7]) if len(sys.argv) > 7 else 16
 
 # DataWeave is excluded (D45). The caller passes the tests Glade's own CI defers when no
 # DataWeave toolchain is installed; they may skip only with this exact output, and only here.
@@ -63,7 +65,7 @@ if any(package_terminals[package] == ["skip"] and package in packages_with_tests
 discovery = open(discovery_path, encoding="utf-8").read().splitlines()
 plan = load_json(plan_path)
 shards = plan.get("shards") if isinstance(plan, dict) else None
-if not isinstance(shards, list) or len(shards) != 16:
+if not isinstance(shards, list) or len(shards) != SHARD_COUNT:
     raise SystemExit("invalid final Apex shard plan")
 
 artifacts = []
@@ -133,7 +135,7 @@ canonical_names = "".join(name + "\n" for name in discovery).encode()
 summary = {
     "schemaVersion": 1,
     "status": "pass",
-    "shardCount": 16,
+    "shardCount": SHARD_COUNT,
     "nonApex": {"packageCount": len(packages), "allPackagesPath": relative(all_packages_path), "allPackagesSHA256": digest(all_packages_path), "packagesPath": relative(packages_path), "packagesSHA256": digest(packages_path), "eventsPath": relative(non_apex_events), "eventsSHA256": digest(non_apex_events)},
     "apexTestBinary": {"sha256": binary_sha, "sizeBytes": int(binary_size_text), "removed": True},
     "apexDiscovery": {"path": relative(discovery_path), "count": len(discovery), "sha256": digest(discovery_path)},
