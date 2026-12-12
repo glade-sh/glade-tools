@@ -381,7 +381,53 @@ func runVerifyAndWrite(ctx context.Context, opts salesforceVerifyOptions, deps *
 	if report.Status == "pass" {
 		return 0, nil
 	}
-	return 1, nil
+	// The report is written either way; also name the failure so the CLI never exits silently.
+	return 1, fmt.Errorf("verification %s: %s", report.Status, verifyFailureSummary(report))
+}
+
+// maxVerifyFailureCases bounds how many failing case ids the one-line summary names.
+const maxVerifyFailureCases = 20
+
+// verifyFailureSummary names the failing sections and cases without observations, which may
+// carry org-specific text. The full report stays in the --out file.
+func verifyFailureSummary(report verifyReport) string {
+	var parts []string
+	if report.ReleaseDelta != nil && report.ReleaseDelta.Status != "" && report.ReleaseDelta.Status != "pass" {
+		parts = append(parts, "releaseDelta "+report.ReleaseDelta.Status)
+	}
+	if report.ReleaseCompleteness.Status != "" && report.ReleaseCompleteness.Status != "pass" {
+		parts = append(parts, "releaseCompleteness "+report.ReleaseCompleteness.Status)
+	}
+	for _, named := range []struct {
+		name    string
+		section verifySection
+	}{{"compiler", report.Compiler}, {"runtime", report.Runtime}, {"lifecycle", report.Lifecycle}} {
+		section := named.section
+		if section.Status == "pass" {
+			continue
+		}
+		text := fmt.Sprintf("%s %s (pass=%d fail=%d inconclusive=%d required=%d)", named.name, section.Status, section.Summary.Pass, section.Summary.Fail, section.Summary.Inconclusive, section.Summary.Required)
+		if op := section.OperationalFailure; op != nil {
+			text += fmt.Sprintf(" operational: rule=%s stage=%s kind=%s exit=%d timedOut=%t codes=%s", op.RuleID, op.Stage, op.FailureKind, op.ExitCode, op.TimedOut, strings.Join(op.ErrorCodes, ","))
+		}
+		var failing []string
+		for _, c := range section.Cases {
+			if c.Status != "pass" {
+				failing = append(failing, c.ID+":"+c.Status)
+			}
+		}
+		if len(failing) > maxVerifyFailureCases {
+			failing = append(failing[:maxVerifyFailureCases], fmt.Sprintf("...+%d more", len(failing)-maxVerifyFailureCases))
+		}
+		if len(failing) > 0 {
+			text += " cases: " + strings.Join(failing, " ")
+		}
+		parts = append(parts, text)
+	}
+	if len(parts) == 0 {
+		return "see the report written to --out"
+	}
+	return strings.Join(parts, "; ")
 }
 
 func parseSalesforceVerifyFlags(args []string) (salesforceVerifyOptions, error) {

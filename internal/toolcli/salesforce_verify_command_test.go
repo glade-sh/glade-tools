@@ -2743,3 +2743,27 @@ func TestLoadProductTestEvidenceDerivesApexShardCountFromThePlan(t *testing.T) {
 		})
 	}
 }
+
+func TestVerifyFailureSummaryNamesFailingSectionsWithoutObservations(t *testing.T) {
+	report := verifyReport{
+		Status: "fail",
+		Runtime: verifySection{Status: "fail", Summary: verifySummary{Required: 3, Pass: 1, Fail: 1, Inconclusive: 1}, Cases: []verifyCase{
+			{ID: "case-ok", Status: "pass"},
+			{ID: "case-bad", Status: "fail", SalesforceObservation: "org 00D000000000000 user@example.com"},
+			{ID: "case-unknown", Status: "inconclusive"},
+		}},
+		Compiler:  verifySection{Status: "pass"},
+		Lifecycle: verifySection{Status: "fail", OperationalFailure: &apexrules.SalesforceOperationalDiagnostic{RuleID: "r1", Stage: "compile", FailureKind: "timeout", ExitCode: 1, TimedOut: true}},
+	}
+	got := verifyFailureSummary(report)
+	for _, want := range []string{"runtime fail", "case-bad:fail", "case-unknown:inconclusive", "lifecycle fail", "timedOut=true", "kind=timeout"} {
+		if !strings.Contains(got, want) {
+			t.Fatalf("summary %q is missing %q", got, want)
+		}
+	}
+	for _, banned := range []string{"case-ok", "00D", "example.com", "compiler"} {
+		if strings.Contains(got, banned) {
+			t.Fatalf("summary %q must not contain %q", got, banned)
+		}
+	}
+}
