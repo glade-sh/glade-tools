@@ -11,6 +11,7 @@ require (
 )
 
 require (
+	modernc.org/libz v0.22.0 // indirect
 	github.com/andybalholm/brotli v1.2.7 // indirect
 	github.com/dlclark/metaphone3 v0.0.0-20190903202417-5fe87fcdd547 // indirect
 	github.com/dlclark/regexp2 v1.12.0 // indirect
