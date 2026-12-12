@@ -906,7 +906,11 @@ var lifecycleDiagnostics io.Writer = os.Stderr
 var (
 	lifecycleURLPattern   = regexp.MustCompile(`https?://\S+`)
 	lifecycleEmailPattern = regexp.MustCompile(`[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+`)
-	lifecycleIDPattern    = regexp.MustCompile(`\b[0-9][0-9A-Za-z]{2}[0-9A-Za-z]{12}(?:[0-9A-Za-z]{3})?\b`)
+	// Any 15 or 18 character alphanumeric run is treated as a Salesforce id (org 00D, user 005,
+	// or any other key prefix). Over-redacting is acceptable here.
+	lifecycleIDPattern      = regexp.MustCompile(`\b[A-Za-z0-9]{15}(?:[A-Za-z0-9]{3})?\b`)
+	lifecycleHostPattern    = regexp.MustCompile(`(?i)\b[a-z0-9][a-z0-9.-]*\.(?:salesforce|force|salesforce-setup|my\.site)\.com\b`)
+	lifecycleOrgFlagPattern = regexp.MustCompile(`(?i)(--target-org|--targetusername|--target-dev-hub|-o)[= ]+\S+`)
 )
 
 const maxLifecycleDiagnostic = 600
@@ -914,6 +918,8 @@ const maxLifecycleDiagnostic = 600
 // sanitizeLifecycleDiagnostic drops org ids, usernames/emails and instance URLs and bounds the length.
 func sanitizeLifecycleDiagnostic(text string) string {
 	text = lifecycleURLPattern.ReplaceAllString(text, "<url>")
+	text = lifecycleHostPattern.ReplaceAllString(text, "<host>")
+	text = lifecycleOrgFlagPattern.ReplaceAllString(text, "$1 <org>")
 	text = lifecycleEmailPattern.ReplaceAllString(text, "<user>")
 	text = lifecycleIDPattern.ReplaceAllString(text, "<id>")
 	text = strings.Join(strings.Fields(text), " ")

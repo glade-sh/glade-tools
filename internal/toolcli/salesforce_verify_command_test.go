@@ -2792,3 +2792,22 @@ func TestReportLifecycleFailureNamesTheStageAndScrubsOrgDetails(t *testing.T) {
 		t.Fatal("diagnostic is not bounded")
 	}
 }
+
+func TestSanitizeLifecycleDiagnosticRedactsAnyIDShapeHostsAndOrgFlags(t *testing.T) {
+	text := "ids a0X5g00000AbCdE a0X5g00000AbCdEAAZ 00D5g000001AbCdEAK 005xx0000012345AAA 001abcdefghijkl; " +
+		"host acme-dev.my.salesforce.com and acme.lightning.force.com; sf apex run test --target-org my-alias-1 -o other-alias --targetusername=ci@example.org"
+	got := sanitizeLifecycleDiagnostic(text)
+	for _, banned := range []string{"a0X5g", "00D5g", "005xx", "001abc", "acme", "salesforce.com", "force.com", "my-alias-1", "other-alias", "example.org"} {
+		if strings.Contains(got, banned) {
+			t.Fatalf("sanitized %q still contains %q", got, banned)
+		}
+	}
+	for _, want := range []string{"<id>", "<host>", "--target-org <org>", "-o <org>"} {
+		if !strings.Contains(got, want) {
+			t.Fatalf("sanitized %q is missing %q", got, want)
+		}
+	}
+	if got := sanitizeLifecycleDiagnostic("glade-incomplete-output exit 1"); got != "glade-incomplete-output exit 1" {
+		t.Fatalf("plain text changed: %q", got)
+	}
+}
