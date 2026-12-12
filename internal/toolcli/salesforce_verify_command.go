@@ -282,6 +282,9 @@ const deferredApexSkipMessage = "requires explicitly installed DataWeave toolcha
 
 var deferredApexEntryPattern = regexp.MustCompile(`\(module \+ "/internal/apextest", "(Test[A-Za-z0-9_]*)"\): \(\("GLADE_DATAWEAVE_APEX_TEST_HOME",\), "` + regexp.QuoteMeta(deferredApexSkipMessage) + `"\)`)
 
+var deferredApexHomeDefinitionPattern = regexp.MustCompile(`(?m)^dataweave_home = \(\("GLADE_DATAWEAVE_APEX_TEST_HOME",\), "` + regexp.QuoteMeta(deferredApexSkipMessage) + `"\)$`)
+var deferredApexHomeEntryPattern = regexp.MustCompile(`\(module \+ "/internal/apextest", "(Test[A-Za-z0-9_]*)"\): dataweave_home,`)
+
 // deferredApexTests reads the deferred list from the candidate's own scripts/ci-go-test.sh. A
 // missing script, or a configured toolchain (which must execute these tests), defers nothing.
 func deferredApexTests(gladeRoot string) map[string]bool {
@@ -295,6 +298,13 @@ func deferredApexTests(gladeRoot string) map[string]bool {
 	}
 	for _, match := range deferredApexEntryPattern.FindAllStringSubmatch(string(raw), -1) {
 		deferred[match[1]] = true
+	}
+	// Since v0.4.2 the script names the tuple once (dataweave_home) and entries reference it.
+	// Only the exact declared tuple and message count.
+	if deferredApexHomeDefinitionPattern.Match(raw) {
+		for _, match := range deferredApexHomeEntryPattern.FindAllStringSubmatch(string(raw), -1) {
+			deferred[match[1]] = true
+		}
 	}
 	return deferred
 }

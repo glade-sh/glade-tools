@@ -2650,6 +2650,11 @@ func TestLoadProductTestEvidenceAcceptsOnlyDeclaredDeferredApexSkips(t *testing.
 				t.Fatal(err)
 			}
 			entry := "    (module + \"/internal/apextest\", \"" + declared + "\"): ((\"GLADE_DATAWEAVE_APEX_TEST_HOME\",), \"requires explicitly installed DataWeave toolchain\"),\n"
+			if name, ok := strings.CutPrefix(declared, "var:"); ok {
+				entry = "dataweave_home = ((\"GLADE_DATAWEAVE_APEX_TEST_HOME\",), \"requires explicitly installed DataWeave toolchain\")\n    (module + \"/internal/apextest\", \"" + name + "\"): dataweave_home,\n"
+			} else if name, ok := strings.CutPrefix(declared, "varbad:"); ok {
+				entry = "dataweave_home = ((\"GLADE_DATAWEAVE_APEX_TEST_HOME\",), \"some other reason\")\n    (module + \"/internal/apextest\", \"" + name + "\"): dataweave_home,\n"
+			}
 			if err := os.WriteFile(filepath.Join(root, "scripts", "ci-go-test.sh"), []byte(entry), 0o600); err != nil {
 				t.Fatal(err)
 			}
@@ -2665,6 +2670,18 @@ func TestLoadProductTestEvidenceAcceptsOnlyDeclaredDeferredApexSkips(t *testing.
 		}
 		if evidence.passes["github.com/glade-sh/glade/internal/apextest\x00Test03"] {
 			t.Fatal("a deferred skip must not be recorded as a pass")
+		}
+	})
+	t.Run("declared through the dataweave_home variable", func(t *testing.T) {
+		root, fixture := setup(t, "var:Test03")
+		if _, err := loadProductTestEvidence(fixture.proofPath, root, commit); err != nil {
+			t.Fatal(err)
+		}
+	})
+	t.Run("variable with a different declared message", func(t *testing.T) {
+		root, fixture := setup(t, "varbad:Test03")
+		if _, err := loadProductTestEvidence(fixture.proofPath, root, commit); err == nil {
+			t.Fatal("a variable entry with another message was accepted")
 		}
 	})
 	t.Run("undeclared", func(t *testing.T) {
