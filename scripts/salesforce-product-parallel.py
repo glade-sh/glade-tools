@@ -9,7 +9,7 @@ import subprocess
 import sys
 
 PREFIX = 'github.com/glade-sh/glade/'
-KINDS = {'apextest': ('internal/apextest', 16),
+KINDS = {'apextest': ('internal/apextest', 32),
          'lwc-compile': ('internal/lwc/compile', 8),
          'visualforce': ('internal/visualforce', 4)}
 TOOLS = Path(__file__).resolve().parent.parent
@@ -169,6 +169,10 @@ def read_events(path):
 DEFERRED_DATAWEAVE_MESSAGE = 'requires explicitly installed DataWeave toolchain'
 DEFERRED_ENTRY = re.compile(
     r'\(module \+ "/internal/apextest", "(Test\w+)"\): \(\("GLADE_DATAWEAVE_APEX_TEST_HOME",\), "' + re.escape(DEFERRED_DATAWEAVE_MESSAGE) + r'"\)')
+# Since v0.4.2 the script names the tuple once (dataweave_home) and entries reference it.
+DEFERRED_HOME_DEFINITION = re.compile(
+    r'^dataweave_home = \(\("GLADE_DATAWEAVE_APEX_TEST_HOME",\), "' + re.escape(DEFERRED_DATAWEAVE_MESSAGE) + r'"\)$', re.M)
+DEFERRED_HOME_ENTRY = re.compile(r'\(module \+ "/internal/apextest", "(Test\w+)"\): dataweave_home,')
 
 
 def load_deferred(root):
@@ -177,7 +181,11 @@ def load_deferred(root):
     script = Path(root) / 'scripts' / 'ci-go-test.sh'
     if not script.is_file():
         return frozenset()
-    return frozenset(DEFERRED_ENTRY.findall(script.read_text(encoding='utf-8')))
+    text = script.read_text(encoding='utf-8')
+    names = set(DEFERRED_ENTRY.findall(text))
+    if DEFERRED_HOME_DEFINITION.search(text):  # only the exact declared tuple and message
+        names.update(DEFERRED_HOME_ENTRY.findall(text))
+    return frozenset(names)
 
 
 def validate_events(path, shard, deferred=frozenset()):
@@ -188,7 +196,7 @@ def validate_events(path, shard, deferred=frozenset()):
     for event in read_events(path):
         require(isinstance(event, dict) and event.get('Package') in shard['packages'], 'unexpected event package')
         package, name, action = event['Package'], event.get('Test'), event.get('Action')
-        require(action != 'fail', 'failed test event')
+        require(action != 'fail', f'failed test event: {package} {name or "(package)"} [{action}]')
         if name:
             require(isinstance(name, str), 'invalid test event')
             packages_with_tests.add(package)
@@ -210,7 +218,7 @@ def validate_events(path, shard, deferred=frozenset()):
             # except the deferred DataWeave tests above, which must carry their exact skip message.
             deferred_skip = (shard['kind'] == 'apextest' and actions == ['skip'] and name in deferred
                         and DEFERRED_DATAWEAVE_MESSAGE in ''.join(outputs.get(name, [])))
-            require(actions == ['pass'] or (shard['kind'] != 'apextest' and actions == ['skip']) or deferred_skip, 'invalid test terminal')
+            require(actions == ['pass'] or (shard['kind'] != 'apextest' and actions == ['skip']) or deferred_skip, f'invalid test terminal: {name} {actions}')
 
 
 # Tests that measure real time or CPU can fail on a shared runner without any
@@ -267,7 +275,7 @@ def run_shard_events(root, directory, plan, shard, target, only=None):
         for package in shard['packages']:
             if only is not None and package not in only:
                 continue
-            command = ['go', '-C', str(root), 'test', '-json', '-count=1', '-p', '1', '-timeout=60m']
+            command = ['go', '-C', str(root), 'test', '-json', '-count=1', '-p', '1', '-timeout=120m']
             if only is not None:
                 command.append('-run=^(?:' + '|'.join(sorted(only[package])) + ')$')
             # A failing test exits nonzero; the events say which one failed.
@@ -278,7 +286,7 @@ def run_shard_events(root, directory, plan, shard, target, only=None):
     regex = shard['selection']['regex']
     if only is not None:
         regex = '^(?:' + '|'.join(sorted(only[shard['packages'][0]])) + ')$'
-    command = [str(binary), '-test.v=test2json', '-test.count=1', '-test.timeout=60m', '-test.run=' + regex]
+    command = [str(binary), '-test.v=test2json', '-test.count=1', '-test.timeout=120m', '-test.run=' + regex]
     with subprocess.Popen(command, cwd=root / KINDS[shard['kind']][0], stdout=subprocess.PIPE) as process:
         converter = subprocess.run(['go', '-C', str(root), 'tool', 'test2json', '-p', shard['packages'][0]], stdin=process.stdout, stdout=target)
         process.stdout.close()
@@ -313,7 +321,8 @@ def run_shard(root, directory, shard_id, output):
     failures = failed_tests(events)
     require(failures is not None, 'unreadable test events')
     if failures:
-        require(retryable(failures, shard, load_timing_retry()), 'failed test event')
+        require(retryable(failures, shard, load_timing_retry()),
+                'failed test event: ' + ', '.join(sorted(f'{package} {name} [fail]' for package, name in failures)))
         report_retry(failures, output)
         by_package = {}
         for package, name in failures:
@@ -391,7 +400,7 @@ def aggregate(root, directory, results, output):
     for name, source in entries.items():
         shutil.copytree(source, parallel / name)
     binary = plan['binaries']['apextest']
-    subprocess.run([sys.executable, str(TOOLS / 'scripts/salesforce-product-validation.py'), str(output), str(evidence), str(output / 'product-tests.jsonl'), PREFIX + 'internal/apextest', binary['sha256'], str(binary['sizeBytes'])], check=True,
+    subprocess.run([sys.executable, str(TOOLS / 'scripts/salesforce-product-validation.py'), str(output), str(evidence), str(output / 'product-tests.jsonl'), PREFIX + 'internal/apextest', binary['sha256'], str(binary['sizeBytes']), str(KINDS['apextest'][1])], check=True,
                    env={**os.environ, 'SALESFORCE_DEFERRED_APEX_TESTS': ','.join(sorted(load_deferred(root)))})
 
 

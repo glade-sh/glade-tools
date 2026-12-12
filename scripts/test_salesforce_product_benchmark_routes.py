@@ -53,7 +53,7 @@ class BenchmarkDiscoveryRoutes(unittest.TestCase):
             root = Path(temporary)
             glade = root / 'glade'
             glade.mkdir()
-            (glade / 'go.mod').write_text('module github.com/glade-sh/glade\n\ngo 1.27.4\n')
+            (glade / 'go.mod').write_text('module github.com/glade-sh/glade\n\ngo 1.27.5\n')
             # Use the candidate's actual planner with owned, synthetic Go packages.
             module = subprocess.check_output(
                 ['go', 'list', '-m', '-f', '{{.Dir}}', 'github.com/glade-sh/glade'],
@@ -68,7 +68,7 @@ class BenchmarkDiscoveryRoutes(unittest.TestCase):
                 package = glade / suffix
                 package.mkdir(parents=True)
                 source = 'package owned\nimport "testing"\n'
-                source += ''.join(f'func TestOwned{i:02d}(t *testing.T) {{}}\n' for i in range(16))
+                source += ''.join(f'func TestOwned{i:02d}(t *testing.T) {{}}\n' for i in range(32))
                 source += 'func BenchmarkOwned(b *testing.B) { panic("benchmark must not execute") }\n'
                 (package / 'owned_test.go').write_text(source)
             subprocess.run(['git', 'init', '-q', str(glade)], check=True)
@@ -97,7 +97,7 @@ class BenchmarkDiscoveryRoutes(unittest.TestCase):
                     binary = plan_dir / f'{kind}.test'
                     listed = subprocess.check_output([str(binary), '-test.list', '.'], text=True)
                     self.assertIn('BenchmarkOwned\n', listed)
-                    expected = [f'TestOwned{i:02d}' for i in range(16)]
+                    expected = [f'TestOwned{i:02d}' for i in range(32)]
                     self.assertEqual((plan_dir / f'{kind}-discovery.txt').read_text().splitlines(), expected)
                     self.assertEqual(sorted((plan_dir / f'{kind}-discovery-raw.txt').read_text().splitlines()), expected)
             results = root / 'results'
@@ -118,7 +118,7 @@ class BenchmarkDiscoveryRoutes(unittest.TestCase):
                     evidence = root / route / 'product-test-evidence'
                     summary = json.loads((evidence / 'validation.json').read_text())
                     self.assertEqual(summary['status'], 'pass')
-                    self.assertEqual(summary['union']['count'], 16)
+                    self.assertEqual(summary['union']['count'], 32)
                     events = (root / route / 'product-tests.jsonl').read_text()
                     self.assertNotIn('BenchmarkOwned', events)
 

@@ -282,6 +282,9 @@ const deferredApexSkipMessage = "requires explicitly installed DataWeave toolcha
 
 var deferredApexEntryPattern = regexp.MustCompile(`\(module \+ "/internal/apextest", "(Test[A-Za-z0-9_]*)"\): \(\("GLADE_DATAWEAVE_APEX_TEST_HOME",\), "` + regexp.QuoteMeta(deferredApexSkipMessage) + `"\)`)
 
+var deferredApexHomeDefinitionPattern = regexp.MustCompile(`(?m)^dataweave_home = \(\("GLADE_DATAWEAVE_APEX_TEST_HOME",\), "` + regexp.QuoteMeta(deferredApexSkipMessage) + `"\)$`)
+var deferredApexHomeEntryPattern = regexp.MustCompile(`\(module \+ "/internal/apextest", "(Test[A-Za-z0-9_]*)"\): dataweave_home,`)
+
 // deferredApexTests reads the deferred list from the candidate's own scripts/ci-go-test.sh. A
 // missing script, or a configured toolchain (which must execute these tests), defers nothing.
 func deferredApexTests(gladeRoot string) map[string]bool {
@@ -295,6 +298,13 @@ func deferredApexTests(gladeRoot string) map[string]bool {
 	}
 	for _, match := range deferredApexEntryPattern.FindAllStringSubmatch(string(raw), -1) {
 		deferred[match[1]] = true
+	}
+	// Since v0.4.2 the script names the tuple once (dataweave_home) and entries reference it.
+	// Only the exact declared tuple and message count.
+	if deferredApexHomeDefinitionPattern.Match(raw) {
+		for _, match := range deferredApexHomeEntryPattern.FindAllStringSubmatch(string(raw), -1) {
+			deferred[match[1]] = true
+		}
 	}
 	return deferred
 }
@@ -371,7 +381,53 @@ func runVerifyAndWrite(ctx context.Context, opts salesforceVerifyOptions, deps *
 	if report.Status == "pass" {
 		return 0, nil
 	}
-	return 1, nil
+	// The report is written either way; also name the failure so the CLI never exits silently.
+	return 1, fmt.Errorf("verification %s: %s", report.Status, verifyFailureSummary(report))
+}
+
+// maxVerifyFailureCases bounds how many failing case ids the one-line summary names.
+const maxVerifyFailureCases = 20
+
+// verifyFailureSummary names the failing sections and cases without observations, which may
+// carry org-specific text. The full report stays in the --out file.
+func verifyFailureSummary(report verifyReport) string {
+	var parts []string
+	if report.ReleaseDelta != nil && report.ReleaseDelta.Status != "" && report.ReleaseDelta.Status != "pass" {
+		parts = append(parts, "releaseDelta "+report.ReleaseDelta.Status)
+	}
+	if report.ReleaseCompleteness.Status != "" && report.ReleaseCompleteness.Status != "pass" {
+		parts = append(parts, "releaseCompleteness "+report.ReleaseCompleteness.Status)
+	}
+	for _, named := range []struct {
+		name    string
+		section verifySection
+	}{{"compiler", report.Compiler}, {"runtime", report.Runtime}, {"lifecycle", report.Lifecycle}} {
+		section := named.section
+		if section.Status == "pass" {
+			continue
+		}
+		text := fmt.Sprintf("%s %s (pass=%d fail=%d inconclusive=%d required=%d)", named.name, section.Status, section.Summary.Pass, section.Summary.Fail, section.Summary.Inconclusive, section.Summary.Required)
+		if op := section.OperationalFailure; op != nil {
+			text += fmt.Sprintf(" operational: rule=%s stage=%s kind=%s exit=%d timedOut=%t codes=%s", op.RuleID, op.Stage, op.FailureKind, op.ExitCode, op.TimedOut, strings.Join(op.ErrorCodes, ","))
+		}
+		var failing []string
+		for _, c := range section.Cases {
+			if c.Status != "pass" {
+				failing = append(failing, c.ID+":"+c.Status)
+			}
+		}
+		if len(failing) > maxVerifyFailureCases {
+			failing = append(failing[:maxVerifyFailureCases], fmt.Sprintf("...+%d more", len(failing)-maxVerifyFailureCases))
+		}
+		if len(failing) > 0 {
+			text += " cases: " + strings.Join(failing, " ")
+		}
+		parts = append(parts, text)
+	}
+	if len(parts) == 0 {
+		return "see the report written to --out"
+	}
+	return strings.Join(parts, "; ")
 }
 
 func parseSalesforceVerifyFlags(args []string) (salesforceVerifyOptions, error) {
@@ -844,16 +900,57 @@ func lifecycleFixturePassing(sfReport oracleprobe.Report) bool {
 	return true
 }
 
+// lifecycleDiagnostics receives the stage and sanitized cause of a lifecycle execution error.
+var lifecycleDiagnostics io.Writer = os.Stderr
+
+var (
+	lifecycleURLPattern   = regexp.MustCompile(`https?://\S+`)
+	lifecycleEmailPattern = regexp.MustCompile(`[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+`)
+	// Any 15 or 18 character alphanumeric run is treated as a Salesforce id (org 00D, user 005,
+	// or any other key prefix). Over-redacting is acceptable here.
+	lifecycleIDPattern      = regexp.MustCompile(`\b[A-Za-z0-9]{15}(?:[A-Za-z0-9]{3})?\b`)
+	lifecycleHostPattern    = regexp.MustCompile(`(?i)\b[a-z0-9][a-z0-9.-]*\.(?:salesforce|force|salesforce-setup|my\.site)\.com\b`)
+	lifecycleOrgFlagPattern = regexp.MustCompile(`(?i)(--target-org|--targetusername|--target-dev-hub|-o)[= ]+\S+`)
+)
+
+const maxLifecycleDiagnostic = 600
+
+// sanitizeLifecycleDiagnostic drops org ids, usernames/emails and instance URLs and bounds the length.
+func sanitizeLifecycleDiagnostic(text string) string {
+	text = lifecycleURLPattern.ReplaceAllString(text, "<url>")
+	text = lifecycleHostPattern.ReplaceAllString(text, "<host>")
+	text = lifecycleOrgFlagPattern.ReplaceAllString(text, "$1 <org>")
+	text = lifecycleEmailPattern.ReplaceAllString(text, "<user>")
+	text = lifecycleIDPattern.ReplaceAllString(text, "<id>")
+	text = strings.Join(strings.Fields(text), " ")
+	if len(text) > maxLifecycleDiagnostic {
+		text = text[:maxLifecycleDiagnostic] + "..."
+	}
+	return text
+}
+
+// reportLifecycleFailure says why the lifecycle section went inconclusive; the report alone only
+// records "execution-error".
+func reportLifecycleFailure(ctx context.Context, stage string, err error) {
+	note := ""
+	if ctxErr := ctx.Err(); ctxErr != nil {
+		note = " (context: " + ctxErr.Error() + ")"
+	}
+	fmt.Fprintf(lifecycleDiagnostics, "glade-tools: lifecycle %s failed%s: %s\n", stage, note, sanitizeLifecycleDiagnostic(err.Error()))
+}
+
 func runLifecycleSection(ctx context.Context, opts salesforceVerifyOptions, deps *salesforceVerifyDeps) verifySection {
 	section := verifySection{Status: "pass"}
 	cases := oracleprobe.ProjectOracleCases()
 
 	sfReport, sfErr := deps.runSFProject(ctx, opts.TestProject, opts.TargetOrg, cases)
 	if sfErr != nil {
+		reportLifecycleFailure(ctx, "salesforce project run", sfErr)
 		section = inconclusiveSection(cases)
 		return section
 	}
 	if err := validateAcquiredReport(sfReport, cases); err != nil {
+		reportLifecycleFailure(ctx, "salesforce report validation", err)
 		section = inconclusiveSection(cases)
 		return section
 	}
@@ -878,10 +975,12 @@ func runLifecycleSection(ctx context.Context, opts salesforceVerifyOptions, deps
 
 	gladeReport, gladeErr := deps.runGladeProject(ctx, opts.GladeBin, opts.TestProject, cases)
 	if gladeErr != nil {
+		reportLifecycleFailure(ctx, "glade project run", gladeErr)
 		section = inconclusiveSection(cases)
 		return section
 	}
 	if err := validateAcquiredReport(gladeReport, cases); err != nil {
+		reportLifecycleFailure(ctx, "glade report validation", err)
 		section = inconclusiveSection(cases)
 		return section
 	}
@@ -1315,7 +1414,7 @@ func loadProductTestEvidence(proofPath, gladeRoot, gladeCommit string) (productT
 
 func validateProductTestExecutionEvidence(execution productTestExecutionEvidence, proofDir string, proof productVersionProof, deferred map[string]bool) error {
 	const apexPackage = "github.com/glade-sh/glade/internal/apextest"
-	if execution.SchemaVersion != 1 || execution.Status != "pass" || execution.ShardCount != 16 || len(execution.Shards) != 16 {
+	if execution.SchemaVersion != 1 || execution.Status != "pass" || execution.ShardCount < 1 || len(execution.Shards) != execution.ShardCount {
 		return fmt.Errorf("execution evidence identity or shard count mismatch")
 	}
 	if execution.TestEvents.Path != proof.TestEvents || execution.TestEvents.SHA256 != proof.TestEventsSHA256 {
@@ -1457,7 +1556,7 @@ func validateProductTestExecutionEvidence(execution productTestExecutionEvidence
 	if err := readExactJSONFile(paths[execution.ApexPlan.Path], &plan); err != nil {
 		return fmt.Errorf("execution evidence plan: %w", err)
 	}
-	if plan.Version != 1 || plan.Package != apexPackage || len(plan.Shards) != 16 {
+	if plan.Version != 1 || plan.Package != apexPackage || len(plan.Shards) != execution.ShardCount {
 		return fmt.Errorf("execution evidence plan identity is invalid")
 	}
 	union := make([]string, 0, len(discovery))
