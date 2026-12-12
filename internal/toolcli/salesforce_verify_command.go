@@ -900,16 +900,51 @@ func lifecycleFixturePassing(sfReport oracleprobe.Report) bool {
 	return true
 }
 
+// lifecycleDiagnostics receives the stage and sanitized cause of a lifecycle execution error.
+var lifecycleDiagnostics io.Writer = os.Stderr
+
+var (
+	lifecycleURLPattern   = regexp.MustCompile(`https?://\S+`)
+	lifecycleEmailPattern = regexp.MustCompile(`[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+`)
+	lifecycleIDPattern    = regexp.MustCompile(`\b[0-9][0-9A-Za-z]{2}[0-9A-Za-z]{12}(?:[0-9A-Za-z]{3})?\b`)
+)
+
+const maxLifecycleDiagnostic = 600
+
+// sanitizeLifecycleDiagnostic drops org ids, usernames/emails and instance URLs and bounds the length.
+func sanitizeLifecycleDiagnostic(text string) string {
+	text = lifecycleURLPattern.ReplaceAllString(text, "<url>")
+	text = lifecycleEmailPattern.ReplaceAllString(text, "<user>")
+	text = lifecycleIDPattern.ReplaceAllString(text, "<id>")
+	text = strings.Join(strings.Fields(text), " ")
+	if len(text) > maxLifecycleDiagnostic {
+		text = text[:maxLifecycleDiagnostic] + "..."
+	}
+	return text
+}
+
+// reportLifecycleFailure says why the lifecycle section went inconclusive; the report alone only
+// records "execution-error".
+func reportLifecycleFailure(ctx context.Context, stage string, err error) {
+	note := ""
+	if ctxErr := ctx.Err(); ctxErr != nil {
+		note = " (context: " + ctxErr.Error() + ")"
+	}
+	fmt.Fprintf(lifecycleDiagnostics, "glade-tools: lifecycle %s failed%s: %s\n", stage, note, sanitizeLifecycleDiagnostic(err.Error()))
+}
+
 func runLifecycleSection(ctx context.Context, opts salesforceVerifyOptions, deps *salesforceVerifyDeps) verifySection {
 	section := verifySection{Status: "pass"}
 	cases := oracleprobe.ProjectOracleCases()
 
 	sfReport, sfErr := deps.runSFProject(ctx, opts.TestProject, opts.TargetOrg, cases)
 	if sfErr != nil {
+		reportLifecycleFailure(ctx, "salesforce project run", sfErr)
 		section = inconclusiveSection(cases)
 		return section
 	}
 	if err := validateAcquiredReport(sfReport, cases); err != nil {
+		reportLifecycleFailure(ctx, "salesforce report validation", err)
 		section = inconclusiveSection(cases)
 		return section
 	}
@@ -934,10 +969,12 @@ func runLifecycleSection(ctx context.Context, opts salesforceVerifyOptions, deps
 
 	gladeReport, gladeErr := deps.runGladeProject(ctx, opts.GladeBin, opts.TestProject, cases)
 	if gladeErr != nil {
+		reportLifecycleFailure(ctx, "glade project run", gladeErr)
 		section = inconclusiveSection(cases)
 		return section
 	}
 	if err := validateAcquiredReport(gladeReport, cases); err != nil {
+		reportLifecycleFailure(ctx, "glade report validation", err)
 		section = inconclusiveSection(cases)
 		return section
 	}

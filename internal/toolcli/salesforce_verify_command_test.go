@@ -2767,3 +2767,28 @@ func TestVerifyFailureSummaryNamesFailingSectionsWithoutObservations(t *testing.
 		}
 	}
 }
+
+func TestReportLifecycleFailureNamesTheStageAndScrubsOrgDetails(t *testing.T) {
+	var out bytes.Buffer
+	previous := lifecycleDiagnostics
+	lifecycleDiagnostics = &out
+	defer func() { lifecycleDiagnostics = previous }()
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	err := fmt.Errorf("deploy to test-abc@example.org at https://acme.my.salesforce.com/services failed for 00D5g000001AbCdEAK: exit 1")
+	reportLifecycleFailure(ctx, "salesforce project run", err)
+	got := out.String()
+	for _, want := range []string{"lifecycle salesforce project run failed", "context canceled", "exit 1", "<user>", "<url>", "<id>"} {
+		if !strings.Contains(got, want) {
+			t.Fatalf("diagnostic %q is missing %q", got, want)
+		}
+	}
+	for _, banned := range []string{"example.org", "salesforce.com", "00D5g"} {
+		if strings.Contains(got, banned) {
+			t.Fatalf("diagnostic %q leaks %q", got, banned)
+		}
+	}
+	if len(sanitizeLifecycleDiagnostic(strings.Repeat("x ", 2000))) > maxLifecycleDiagnostic+3 {
+		t.Fatal("diagnostic is not bounded")
+	}
+}
