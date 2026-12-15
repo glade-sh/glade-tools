@@ -4,14 +4,13 @@ go 1.27.5
 
 require (
 	github.com/glade-sh/glade v0.0.0
-	golang.org/x/mod v0.42.0
-	golang.org/x/sys v0.50.0
+	golang.org/x/mod v0.43.0
+	golang.org/x/sys v0.51.0
 	gopkg.in/yaml.v3 v3.0.1
-	modernc.org/sqlite v1.62.0
+	modernc.org/sqlite v1.64.0
 )
 
 require (
-	modernc.org/libz v0.22.0 // indirect
 	github.com/andybalholm/brotli v1.2.7 // indirect
 	github.com/dlclark/metaphone3 v0.0.0-20190903202417-5fe87fcdd547 // indirect
 	github.com/dlclark/regexp2 v1.12.0 // indirect
@@ -30,8 +29,8 @@ require (
 	github.com/tdewolff/parse/v2 v2.8.16 // indirect
 	github.com/tree-sitter/go-tree-sitter v0.25.0 // indirect
 	golang.org/x/image v0.45.0 // indirect
-	golang.org/x/net v0.64.0 // indirect
-	golang.org/x/text v0.44.0 // indirect
+	golang.org/x/net v0.65.0 // indirect
+	golang.org/x/text v0.45.0 // indirect
 	modernc.org/libc v1.80.1 // indirect
 	modernc.org/mathutil v1.7.1 // indirect
 	modernc.org/memory v1.12.1 // indirect
