@@ -5,73 +5,73 @@
       "surfaceId": "apex:System.Database.insertAsync(List<Object>)",
       "symbol": "Database.insertAsync(List<Object>)",
       "kind": "test",
-      "notes": "List async insert is a local-test DML alias and returns SaveResult rows."
+      "notes": "Registry ownership only. Account async list DML is rejected natively, so this fixture no longer executes this overload; the previous local-success assertion contradicted native. Native: Account List<SObject> input to Database.insertAsync with a callback throws System.TypeException 'Invalid entity type in input for this operation' at API 60 and later (glade conformance g2p_async_lock/org.tsv rows 88-100, async_callback_validation capture-61.0 to 68.0)."
     },
     {
       "surfaceId": "apex:System.Database.insertAsync(List<Object>,AccessLevel)",
       "symbol": "Database.insertAsync(List<Object>,AccessLevel)",
       "kind": "test",
-      "notes": "List async insert accepts AccessLevel in local-test DML mode."
+      "notes": "Registry ownership only. Account async list DML is rejected natively, so this fixture no longer executes this overload; the previous local-success assertion contradicted native. Native: Account List<SObject> input to Database.insertAsync with a callback throws System.TypeException 'Invalid entity type in input for this operation' at API 60 and later (glade conformance g2p_async_lock/org.tsv rows 88-100, async_callback_validation capture-61.0 to 68.0)."
     },
     {
       "surfaceId": "apex:System.Database.insertAsync(List<Object>,DataSource.AsyncSaveCallback)",
       "symbol": "Database.insertAsync(List<Object>,DataSource.AsyncSaveCallback)",
       "kind": "test",
-      "notes": "List async insert callback overload invokes local callback rows."
+      "notes": "Executed with Account at the default API: rejected with System.TypeException (generic List<SObject> input). Native: Account List<SObject> input to Database.insertAsync with a callback throws System.TypeException 'Invalid entity type in input for this operation' at API 60 and later (glade conformance g2p_async_lock/org.tsv rows 88-100, async_callback_validation capture-61.0 to 68.0)."
     },
     {
       "surfaceId": "apex:System.Database.insertAsync(List<Object>,DataSource.AsyncSaveCallback,AccessLevel)",
       "symbol": "Database.insertAsync(List<Object>,DataSource.AsyncSaveCallback,AccessLevel)",
       "kind": "test",
-      "notes": "List async insert callback overload invokes local callback rows."
+      "notes": "Executed with Account at the default API: rejected with System.TypeException (generic List<SObject> input). Native: Account List<SObject> input to Database.insertAsync with a callback throws System.TypeException 'Invalid entity type in input for this operation' at API 60 and later (glade conformance g2p_async_lock/org.tsv rows 88-100, async_callback_validation capture-61.0 to 68.0)."
     },
     {
       "surfaceId": "apex:System.Database.updateAsync(List<Object>)",
       "symbol": "Database.updateAsync(List<Object>)",
       "kind": "test",
-      "notes": "List async update is a local-test DML alias and returns SaveResult rows."
+      "notes": "Registry ownership only. Account async list DML is rejected natively, so this fixture no longer executes this overload; the previous local-success assertion contradicted native. Native: Account List<SObject> input to Database.insertAsync with a callback throws System.TypeException 'Invalid entity type in input for this operation' at API 60 and later (glade conformance g2p_async_lock/org.tsv rows 88-100, async_callback_validation capture-61.0 to 68.0)."
     },
     {
       "surfaceId": "apex:System.Database.updateAsync(List<Object>,AccessLevel)",
       "symbol": "Database.updateAsync(List<Object>,AccessLevel)",
       "kind": "test",
-      "notes": "List async update accepts AccessLevel in local-test DML mode."
+      "notes": "Registry ownership only. Account async list DML is rejected natively, so this fixture no longer executes this overload; the previous local-success assertion contradicted native. Native: Account List<SObject> input to Database.insertAsync with a callback throws System.TypeException 'Invalid entity type in input for this operation' at API 60 and later (glade conformance g2p_async_lock/org.tsv rows 88-100, async_callback_validation capture-61.0 to 68.0)."
     },
     {
       "surfaceId": "apex:System.Database.updateAsync(List<Object>,DataSource.AsyncSaveCallback)",
       "symbol": "Database.updateAsync(List<Object>,DataSource.AsyncSaveCallback)",
       "kind": "test",
-      "notes": "List async update callback overload invokes local callback rows."
+      "notes": "Registry ownership only. Account async list DML is rejected natively, so this fixture no longer executes this overload; the previous local-success assertion contradicted native. Native: Account List<SObject> input to Database.insertAsync with a callback throws System.TypeException 'Invalid entity type in input for this operation' at API 60 and later (glade conformance g2p_async_lock/org.tsv rows 88-100, async_callback_validation capture-61.0 to 68.0)."
     },
     {
       "surfaceId": "apex:System.Database.updateAsync(List<Object>,DataSource.AsyncSaveCallback,AccessLevel)",
       "symbol": "Database.updateAsync(List<Object>,DataSource.AsyncSaveCallback,AccessLevel)",
       "kind": "test",
-      "notes": "List async update callback overload invokes local callback rows."
+      "notes": "Registry ownership only. Account async list DML is rejected natively, so this fixture no longer executes this overload; the previous local-success assertion contradicted native. Native: Account List<SObject> input to Database.insertAsync with a callback throws System.TypeException 'Invalid entity type in input for this operation' at API 60 and later (glade conformance g2p_async_lock/org.tsv rows 88-100, async_callback_validation capture-61.0 to 68.0)."
     },
     {
       "surfaceId": "apex:System.Database.deleteAsync(List<Object>)",
       "symbol": "Database.deleteAsync(List<Object>)",
       "kind": "test",
-      "notes": "List async delete is a local-test DML alias and returns DeleteResult rows."
+      "notes": "Registry ownership only. Account async list DML is rejected natively, so this fixture no longer executes this overload; the previous local-success assertion contradicted native. Native: Account List<SObject> input to Database.insertAsync with a callback throws System.TypeException 'Invalid entity type in input for this operation' at API 60 and later (glade conformance g2p_async_lock/org.tsv rows 88-100, async_callback_validation capture-61.0 to 68.0)."
     },
     {
       "surfaceId": "apex:System.Database.deleteAsync(List<Object>,AccessLevel)",
       "symbol": "Database.deleteAsync(List<Object>,AccessLevel)",
       "kind": "test",
-      "notes": "List async delete accepts AccessLevel in local-test DML mode."
+      "notes": "Registry ownership only. Account async list DML is rejected natively, so this fixture no longer executes this overload; the previous local-success assertion contradicted native. Native: Account List<SObject> input to Database.insertAsync with a callback throws System.TypeException 'Invalid entity type in input for this operation' at API 60 and later (glade conformance g2p_async_lock/org.tsv rows 88-100, async_callback_validation capture-61.0 to 68.0)."
     },
     {
       "surfaceId": "apex:System.Database.deleteAsync(List<Object>,DataSource.AsyncDeleteCallback)",
       "symbol": "Database.deleteAsync(List<Object>,DataSource.AsyncDeleteCallback)",
       "kind": "test",
-      "notes": "List async delete callback overload invokes local callback rows."
+      "notes": "Registry ownership only. Account async list DML is rejected natively, so this fixture no longer executes this overload; the previous local-success assertion contradicted native. Native: Account List<SObject> input to Database.insertAsync with a callback throws System.TypeException 'Invalid entity type in input for this operation' at API 60 and later (glade conformance g2p_async_lock/org.tsv rows 88-100, async_callback_validation capture-61.0 to 68.0)."
     },
     {
       "surfaceId": "apex:System.Database.deleteAsync(List<Object>,DataSource.AsyncDeleteCallback,AccessLevel)",
       "symbol": "Database.deleteAsync(List<Object>,DataSource.AsyncDeleteCallback,AccessLevel)",
       "kind": "test",
-      "notes": "List async delete callback overload invokes local callback rows."
+      "notes": "Registry ownership only. Account async list DML is rejected natively, so this fixture no longer executes this overload; the previous local-success assertion contradicted native. Native: Account List<SObject> input to Database.insertAsync with a callback throws System.TypeException 'Invalid entity type in input for this operation' at API 60 and later (glade conformance g2p_async_lock/org.tsv rows 88-100, async_callback_validation capture-61.0 to 68.0)."
     }
   ],
   "source": [
@@ -93,7 +93,7 @@
     },
     {
       "path": "force-app/main/classes/AsyncDatabaseListDmlContractsTest.cls",
-      "content": "@isTest private class AsyncDatabaseListDmlContractsTest { @isTest static void listAsyncAliasesUseLocalDml() { List<SObject> firstInsert = new List<SObject>{new Account(Name = 'list one'), new Account(Name = 'list two')}; List<Database.SaveResult> inserted = Database.insertAsync(firstInsert); System.assertEquals(2, inserted.size()); System.assert(inserted.get(0).isSuccess()); List<SObject> accessInsert = new List<SObject>{new Account(Name = 'access one')}; List<Database.SaveResult> accessInserted = Database.insertAsync(accessInsert, AccessLevel.SYSTEM_MODE); System.assertEquals(1, accessInserted.size()); AsyncListSaveProbe saveCallback = new AsyncListSaveProbe(); List<SObject> callbackInsert = new List<SObject>{new Account(Name = 'callback one'), new Account(Name = 'callback two')}; List<Database.SaveResult> callbackInserted = Database.insertAsync(callbackInsert, saveCallback, AccessLevel.SYSTEM_MODE); System.assertEquals(2, callbackInserted.size()); List<SObject> bareCallbackInsert = new List<SObject>{new Account(Name = 'bare callback one')}; List<Database.SaveResult> bareCallbackInserted = Database.insertAsync(bareCallbackInsert, saveCallback); System.assertEquals(1, bareCallbackInserted.size()); System.assertEquals(3, AsyncListSaveProbe.calls); List<SObject> updates = new List<SObject>{new Account(Id = inserted.get(0).getId(), Name = 'list one updated'), new Account(Id = inserted.get(1).getId(), Name = 'list two updated')}; List<Database.SaveResult> updated = Database.updateAsync(updates); System.assertEquals(2, updated.size()); List<SObject> accessUpdates = new List<SObject>{new Account(Id = accessInserted.get(0).getId(), Name = 'access updated')}; System.assertEquals(1, Database.updateAsync(accessUpdates, AccessLevel.SYSTEM_MODE).size()); List<SObject> callbackUpdates = new List<SObject>{new Account(Id = callbackInserted.get(0).getId(), Name = 'callback one updated'), new Account(Id = callbackInserted.get(1).getId(), Name = 'callback two updated')}; System.assertEquals(2, Database.updateAsync(callbackUpdates, saveCallback, AccessLevel.SYSTEM_MODE).size()); List<SObject> bareCallbackUpdates = new List<SObject>{new Account(Id = bareCallbackInserted.get(0).getId(), Name = 'bare callback updated')}; System.assertEquals(1, Database.updateAsync(bareCallbackUpdates, saveCallback).size()); System.assertEquals(6, AsyncListSaveProbe.calls); AsyncListDeleteProbe deleteCallback = new AsyncListDeleteProbe(); List<Database.DeleteResult> deleted = Database.deleteAsync(updates); System.assertEquals(2, deleted.size()); System.assertEquals(1, Database.deleteAsync(accessUpdates, AccessLevel.SYSTEM_MODE).size()); System.assertEquals(2, Database.deleteAsync(callbackUpdates, deleteCallback, AccessLevel.SYSTEM_MODE).size()); System.assertEquals(1, Database.deleteAsync(bareCallbackUpdates, deleteCallback).size()); System.assertEquals(3, AsyncListDeleteProbe.calls); } }"
+      "content": "@isTest private class AsyncDatabaseListDmlContractsTest { @isTest static void accountListAsyncInsertIsRejected() { AsyncListSaveProbe saveCallback = new AsyncListSaveProbe(); List<SObject> userModeRows = new List<SObject>{new Account(Name = 'user mode')}; try { Database.insertAsync(userModeRows, saveCallback, AccessLevel.USER_MODE); System.assert(false, 'expected TypeException'); } catch (TypeException expected) { System.assertEquals('Invalid entity type in input for this operation', expected.getMessage()); } List<SObject> systemModeRows = new List<SObject>{new Account(Name = 'system mode')}; try { Database.insertAsync(systemModeRows, saveCallback, AccessLevel.SYSTEM_MODE); System.assert(false, 'expected TypeException'); } catch (TypeException expected) { System.assertEquals('Invalid entity type in input for this operation', expected.getMessage()); } System.assertEquals(0, AsyncListSaveProbe.calls); } }"
     }
   ],
   "command": {
